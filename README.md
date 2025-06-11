@@ -1,3 +1,26 @@
+## inuitive-camera-ros2 (humble) - 2.10.14-2
+
+The packages in the `inuitive-camera-ros2` repository were released into the `humble` distro by running `/usr/bin/bloom-release inuitive-camera-ros2 --rosdistro humble --edit` on `Wed, 11 Jun 2025 21:17:21 -0000`
+
+The `inuros2` package was released.
+
+Version of package(s) in repository `inuitive-camera-ros2`:
+
+- upstream repository: git@bitbucket.org:inuitive/inuros2.git
+- release repository: unknown
+- rosdistro version: `null`
+- old version: `2.10.14-1`
+- new version: `2.10.14-2`
+
+Versions of tools used:
+
+- bloom version: `0.12.0`
+- catkin_pkg version: `1.0.0`
+- rosdep version: `0.25.1`
+- rosdistro version: `1.0.1`
+- vcstools version: `0.1.42`
+
+
 ## inuitive-camera-ros2 (humble) - 2.10.14-1
 
 The packages in the `inuitive-camera-ros2` repository were released into the `humble` distro by running `/usr/bin/bloom-release inuitive-camera-ros2 --rosdistro humble --edit` on `Wed, 11 Jun 2025 21:08:16 -0000`
