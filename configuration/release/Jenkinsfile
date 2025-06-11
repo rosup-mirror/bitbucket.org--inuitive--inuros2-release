@@ -1,0 +1,165 @@
+	def RELEASE_RECIPIENTS = "devops sw_embedded sw_host cs_team QA assafm hadass"
+
+	pipeline{
+		agent { label "UB08" }
+		options { 
+			disableConcurrentBuilds() 
+			timestamps ()
+		}
+		parameters {
+			choice(name: 'BRANCH_NAME', choices: ['master'], description: 'Default to master')
+			choice(name: 'RELEASE_TYPE', choices: ['qa_release', 'qa_approve'], description: 'Choose type of the release.')
+			string(name: 'BUILD_VERSION', defaultValue: '', description: 'Choose InuRos2 version to be released')
+			booleanParam(name: 'SEND_EMAIL', defaultValue: '', description: 'Check the box if you want to release an email.')
+		} 
+		environment {
+			CONAN_CRED = credentials("ConanCred")
+		}
+		stages{  
+			stage ('Release') {
+				steps {
+					sh '''
+						##########- Definitions -##########
+						set -x
+						WORK_DIR=$(pwd)
+						if [ -k ${BUILD_VERSION} ]; then
+							echo "error: Version was not given."
+							exit 1
+						fi
+						
+						##########- Release script -##########
+						cd configuration || exit 1
+						cp release/${RELEASE_TYPE}/${RELEASE_TYPE}.sh .
+						chmod +x ./${RELEASE_TYPE}.sh
+						./${RELEASE_TYPE}.sh ${BUILD_VERSION}
+					'''
+				}
+			}
+			stage ('PromoteVersion') {
+				when { 
+					branch "master"
+					environment name: 'RELEASE_TYPE', value: 'qa_release'
+				}
+				options { skipDefaultCheckout() }
+				steps {
+				sh '''
+					set -x
+					WORK_DIR=$(pwd)
+					if [ -k ${BUILD_VERSION} ]; then
+						echo "error: Version was not given."
+						exit 1
+					fi
+					
+					INUROS2_RELEASE_CSV="./configuration/inuros2_release_vcs.csv"
+					INUROS2_BUILD_CSV="./configuration/inuros2_build_vcs.csv"
+
+					checked_line="inuros2:${BUILD_VERSION}"
+
+					if grep -q "${checked_line}" "${INUROS2_RELEASE_CSV}";then 
+						echo "warning: Release cvs file already contain current build version."
+						exit 0
+					else
+						if grep "${checked_line}" "${INUROS2_BUILD_CSV}"; then
+							echo $(grep "${checked_line}" "${INUROS2_BUILD_CSV}") >> "${INUROS2_RELEASE_CSV}" || exit 1
+						fi
+					fi
+					
+					cp configuration/release/patch_promote_version.sh .
+					chmod +x patch_promote_version.sh
+					./patch_promote_version.sh ${BUILD_VERSION}
+					BUILD_VERSION=$(cat tempVersion.txt)
+
+					NEW_VER_TEMP=$(echo ${BUILD_VERSION} | awk -F. '{print $1"."$2"."$3}')
+					###########- Promote version -###########
+					cp configuration/updateInuROSversion_Linux.pl .
+					chmod +x updateInuROSversion_Linux.pl
+					perl updateInuROSversion_Linux.pl . ${BUILD_VERSION}
+				'''
+				}
+			}
+			stage ('CommitVersions') {
+				when { 
+					branch "master"
+					environment name: 'RELEASE_TYPE', value: 'qa_release'
+				}
+				options { skipDefaultCheckout() }
+				steps {
+					sh '''
+						set -x
+						WORK_DIR=$(pwd)
+						if [ -k ${BUILD_VERSION} ]; then
+							echo "error: Version was not given."
+							exit 1
+						fi
+						OLD_VER_TEMP=$(echo ${BUILD_VERSION} | awk -F. '{print $1"."$2"."$3}')
+						BUILD_VERSION=$(cat tempVersion.txt)
+
+						git fetch origin ${BRANCH_NAME}
+						git add configuration/inuros2_release_vcs.csv
+						git add include/Version.h
+						git commit -m "JID:TEST-25 promote version in ${BRANCH_NAME} to ${BUILD_VERSION}"
+						git push -u origin HEAD:${BRANCH_NAME}
+					'''
+				}
+			}
+			stage ('Mail') {
+				when {
+					environment name: 'SEND_EMAIL', value: 'true'
+				}
+				options { skipDefaultCheckout() }
+				steps {
+					script {
+						def parts = BUILD_VERSION.split('\\.')
+						def transformedString = 'InuRos2_' + parts[0] + '_' + parts[1] + '_0'
+						env.VERSION_NAME = transformedString
+
+						env.emailContentFilePath = "configuration/release/${RELEASE_TYPE}/release_version_to_${RELEASE_TYPE}_email_content.html"
+						def emailContent = readFile(emailContentFilePath)
+						def emailBody = emailContent.replaceAll('\\$\\{BUILD_VERSION\\}', params.BUILD_VERSION).replaceAll('\\$\\{VERSION_NAME\\}', env.VERSION_NAME)
+						emailext(
+							subject: "${env.VERSION_NAME} branch official Release to QA : ${env.VERSION_NAME} ${BUILD_VERSION}",
+							to: "$RELEASE_RECIPIENTS",
+							body: "${emailBody}",
+							mimeType: 'text/html'//,
+							// attachmentsPattern: "${CHANGELOG_FILE}"
+						)
+					}
+				}
+			}
+		}
+	post {
+        success {
+            script {
+                def buildLogUrl = "${env.BUILD_URL}console"
+                def emailContent = """
+                    <p>Build Status: SUCCESS</p>
+					<p>Project: <a href="${env.JOB_URL}">${env.JOB_NAME}</a></p>
+                    <p>Build Number: ${env.BUILD_NUMBER}</p>
+                    <p>See the <a href="${buildLogUrl}">Build Log</a></p>
+                """
+                emailext(
+                    subject: "SUCCESS: Jenkins Build - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                    body: emailContent,
+                    to: 'devops@inuitive-tech.com'
+                )
+            }
+        }
+        failure {
+            script {
+                def buildLogUrl = "${env.BUILD_URL}console"
+                def emailContent = """
+                    <p>Build Status: FAILURE</p>
+					<p>Project: <a href="${env.JOB_URL}">${env.JOB_NAME}</a></p>
+                    <p>Build Number: ${env.BUILD_NUMBER}</p>
+                    <p>See the <a href="${buildLogUrl}">Build Log</a></p>
+                """
+
+                emailext(
+                    subject: "FAILURE: Jenkins Build - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                    body: emailContent,
+                    to: 'devops@inuitive-tech.com , amiads@inuitive-tech.com'
+                )
+            }
+        }
+    }
+	}

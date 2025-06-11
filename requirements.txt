@@ -1,0 +1,6 @@
+conan==1.61.0
+cmake==3.22.0
+empy==3.3.4
+numpy
+catkin_pkg
+lark
