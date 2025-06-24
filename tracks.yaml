@@ -23,5 +23,5 @@ tracks:
     release_tag: 2.10.14
     ros_distro: humble
     vcs_type: git
-    vcs_uri: git@bitbucket.org:inuitive/inuros2.git
+    vcs_uri: https://bitbucket.org/inuitive/inuros2.git
     version: 2.10.14
