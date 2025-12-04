@@ -161,10 +161,10 @@ if [ -d vision_msgs ]; then
 	rm -rf vision_msgs
 fi
 
-git clone --depth 1 https://github.com/Kukanani/vision_msgs.git
+#git clone --depth 1 https://github.com/Kukanani/vision_msgs.git
 
-cd vision_msgs/ || exit 1
-git switch -c remotes/origin/ros2
-git checkout ros2
-cd - || exit 1
+#cd vision_msgs/ || exit 1
+#git switch -c remotes/origin/ros2
+#git checkout ros2
+#cd - || exit 1
 exit 0

@@ -1,0 +1,3 @@
+[submodule "InuDev/src/InuStreamsPy/pybind11"]
+	path = InuDev/src/InuStreamsPy/pybind11
+	url = https://github.com/pybind/pybind11.git

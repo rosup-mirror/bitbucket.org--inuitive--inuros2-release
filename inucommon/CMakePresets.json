@@ -1,0 +1,316 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "cacheVariables": {
+        "USE_CONAN": "TRUE",
+        "CLEAN_CONAN": "TRUE",
+        "LOCAL_RESOURCES": "FALSE",
+        "INUSTREAMS_ONLY": "FALSE",
+        "CMAKE_VERBOSE_MAKEFILE": "FALSE",
+        "BUILTIN_THIRD_PARTY": "FALSE",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "WITH_SANITIZIER": "FALSE",
+        "CMAKE_PRESET_NAME": "${presetName}"
+      }
+    },
+    {
+      "name": "base_windows",
+      "inherits": "base",
+      "hidden": true,
+      "generator": "Visual Studio 16 2019",
+      "architecture": "x64",
+      "cacheVariables": {
+        "CMAKE_SYSTEM_PROCESSOR": "x64",
+        "CMAKE_VS_PLATFORM_NAME": "x64",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": "host=x64",
+        "CMAKE_GENERATOR_INSTANCE": ""       
+      }
+    },  
+    {
+      "name": "windows-x64-debug",
+      "displayName": "Windows X64 Debug",
+      "inherits": "base_windows"
+    },
+    {
+      "name": "windows-x64-debug-with-tests",
+      "displayName": "Windows X64 Debug Tests",
+      "inherits": "base_windows",
+      "cacheVariables": {
+        "RUN_TESTS_AFTER_BUILD": "TRUE"    
+      }
+    },
+      {
+        "name": "windows-x64-release",
+        "displayName": "Windows X64 Release",
+        "inherits": "base_windows",
+        "cacheVariables": {
+          "CMAKE_BUILD_TYPE": "Release"
+        }
+      },
+      {
+        "name": "windows-x64-release-with-tests",
+        "displayName": "Windows X64 Release Tests",
+        "inherits": "base_windows",
+        "cacheVariables": {
+          "RUN_TESTS_AFTER_BUILD": "TRUE",
+          "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "base_linux_x86",
+      "inherits": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/linux_gcc-7.4_x86_64.cmake",
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "linux-gcc74-x64-debug",
+      "displayName": "Linux GCC 7.4 x64 Debug",
+      "inherits": "base_linux_x86"
+    },
+    {
+      "name": "linux-gcc74-x64-release",
+      "displayName": "Linux GCC 7.4 x64 Release",
+      "inherits": "base_linux_x86",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "linux-gcc74-x64-debug-with-tests",
+      "displayName": "Linux GCC 7.4 x64 Debug Tests",
+      "inherits": "base_linux_x86",
+      "cacheVariables": {
+        "RUN_TESTS_AFTER_BUILD": "TRUE"
+      }
+    },
+    {
+      "name": "linux-gcc74-x64-release-with-tests",
+      "displayName": "Linux GCC 7.4 x64 Release Tests",
+      "inherits": "base_linux_x86",
+      "cacheVariables": {
+        "RUN_TESTS_AFTER_BUILD": "TRUE",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "base_linux_x86_54",
+      "inherits": "base_linux_x86",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/linux_gcc-5.4_x96_64.cmake"
+      }
+    },
+    {
+      "name": "linux-gcc54-x64-debug",
+      "displayName": "Linux GCC 5.4 x64 Debug",
+      "inherits": "base_linux_x86_54"
+    },
+    {
+      "name": "linux-gcc54-x64-release",
+      "displayName": "Linux GCC 5.4 x64 Release",
+      "inherits": "base_linux_x86_54",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "linux-gcc54-x64-debug-with-tests",
+      "displayName": "Linux GCC 5.4 x64 Debug Tests",
+      "inherits": "base_linux_x86_54",
+      "cacheVariables": {
+        "RUN_TESTS_AFTER_BUILD": "TRUE"
+      }
+    },
+    {
+      "name": "linux-gcc54-x64-release-with-tests",
+      "displayName": "Linux GCC 5.4 x64 Release Tests",
+      "inherits": "base_linux_x86_54",
+      "cacheVariables": {
+        "RUN_TESTS_AFTER_BUILD": "TRUE",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "base_linux_armv8",
+      "inherits": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/linux_gcc-7.3_armv8.cmake",
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "linux-gcc73_armv8-debug",
+      "displayName": "Linux GCC 7.3 armv8 Debug",
+      "inherits": "base_linux_armv8"
+    },
+    {
+      "name": "linux-gcc73_armv8-release",
+      "displayName": "Linux GCC 7.3 armv8 Release",
+      "inherits": "base_linux_armv8",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "linux-gcc73_armv8-debug-with-tests",
+      "displayName": "Linux GCC 7.3 armv8 Debug Tests",
+      "inherits": "base_linux_armv8",
+      "cacheVariables": {
+        "RUN_TESTS_AFTER_BUILD": "TRUE"
+      }
+    },
+    {
+      "name": "linux-gcc73_armv8-release-with-tests",
+      "displayName": "Linux GCC 7.3 armv8 Release Tests",
+      "inherits": "base_linux_armv8",
+      "cacheVariables": {
+        "RUN_TESTS_AFTER_BUILD": "TRUE",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "base_linux_armv8_54",
+      "inherits": "base_linux_armv8",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/linux_gcc-5.4_armv8.cmake"
+      }
+    },
+    {
+      "name": "linux-gcc54-armv8-debug",
+      "displayName": "Linux GCC 5.4 armv8 Debug",
+      "inherits": "base_linux_armv8"
+    },
+    {
+      "name": "linux-gcc54-armv8-release",
+      "displayName": "Linux GCC 5.4 armv8 Release",
+      "inherits": "base_linux_armv8",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "linux-gcc54-armv8-debug-with-tests",
+      "displayName": "Linux GCC 5.4 armv8 Debug Tests",
+      "inherits": "base_linux_armv8",
+      "cacheVariables": {
+        "RUN_TESTS_AFTER_BUILD": "TRUE"
+      }
+    },
+    {
+      "name": "linux-gcc54-armv8-release-with-tests",
+      "displayName": "Linux GCC 5.4 armv8 Release Tests",
+      "inherits": "base_linux_armv8",
+      "cacheVariables": {
+        "RUN_TESTS_AFTER_BUILD": "TRUE",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "base_android",
+      "inherits": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/android-ndk23b-api27.cmake",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "android-ndk23b-api27",
+      "displayName": "Android ndk23 API27 Release",
+      "inherits": "base_android"
+    },
+    {
+      "name": "android-ndk23b-api27-debug",
+      "displayName": "Android ndk23 API27 Debug",
+      "inherits": "base_android",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "base_macos",
+      "inherits": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/macos_18.2.cmake",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "macos",
+      "displayName": "MacOS",
+      "inherits": "base_macos"
+    },
+    {
+      "name": "macos-debug",
+      "displayName": "MacOS Debug",
+      "inherits": "base_macos",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "base_ios",
+      "inherits": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/ios_15.2.cmake",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "ios",
+      "displayName": "IOS",
+      "inherits": "base_ios"
+    },
+    {
+      "name": "ios-debug",
+      "displayName": "IOS Debug",
+      "inherits": "base_ios",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-x64-debug",
+      "displayName": "Debug",
+      "configurePreset": "windows-x64-debug",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-x64-release",
+      "displayName": "Release",
+      "configurePreset": "windows-x64-release",
+      "configuration": "Release"
+    },
+    {
+      "name": "windows-x64-debug-tests",
+      "displayName": "Debug",
+      "configurePreset": "windows-x64-debug-with-tests",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-x64-release-tests",
+      "displayName": "Release",
+      "configurePreset": "windows-x64-release-with-tests",
+      "configuration": "Release"
+    }
+  ]
+}

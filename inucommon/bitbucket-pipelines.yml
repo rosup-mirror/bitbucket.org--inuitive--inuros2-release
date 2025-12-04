@@ -1,0 +1,75 @@
+image: ubuntu:18.04
+
+definitions:
+  caches:
+    pyenv: ~/.pyenv
+    pip: ~/.cache/pip
+    conan: ~/.conan
+
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: Basic build for InuCommon
+          caches:
+            - pyenv
+            - pip
+            - conan
+          size: 8x
+          runs-on:
+            - self.hosted
+            - linux
+            - gcc.7.4
+          script:
+                - apt-get update && apt-get install -y build-essential g++ make unzip ninja-build wget curl git zlib1g-dev g++ ninja-build libncursesw5-dev libffi-dev libreadline-dev libssl-dev bzip2 libbz2-dev sqlite3 libsqlite3-dev xz-utils liblzma-dev libglu1-mesa-dev freeglut3-dev mesa-common-dev xvfb libglew-dev iputils-ping libpng-dev libgtk2.0-dev libgtk2.0-0 libwebp-dev libopenjp2-7 libopenexr-dev systemd systemd-sysv
+                - apt-get update && apt-get install -y default-jdk
+                - java -version
+                - JAVA_HOME=$(readlink -f /usr/bin/java | sed "s:/bin/java::")
+                - export PATH=$JAVA_HOME/bin:$PATH
+                - export CC=/usr/bin/gcc
+                - export CXX=/usr/bin/g++
+                # Install pyenv if not already installed
+                - |
+                  if [ -d "/root/.pyenv" ] && [ ! -d "/root/.pyenv/bin" ];then 
+                    rm -rf /root/.pyenv
+                  fi
+                - |
+                  if [ ! -d "/root/.pyenv" ];then
+                    curl -L https://github.com/pyenv/pyenv-installer/raw/master/bin/pyenv-installer | bash
+                  fi
+                # - if [ ! -d "/root/.pyenv/bin" ];then curl -L https://github.com/pyenv/pyenv-installer/raw/master/bin/pyenv-installer | bash; fi
+                - export PYENV_ROOT="/root/.pyenv"
+                - export PATH="$PYENV_ROOT/bin:$PATH"
+                - echo $PATH
+                # Explicitly source the pyenv init scripts
+                - echo 'eval "$(pyenv init --path)"' >> $HOME/.bashrc
+                - echo 'eval "$(pyenv virtualenv-init -)"' >> $HOME/.bashrc
+                - source $HOME/.bashrc
+                # Using full path to ensure pyenv is found
+                - ls -lrta $PYENV_ROOT
+                - pyenv --version
+                - which pyenv
+                - pyenv versions --bare | grep -Fxq "3.10.12" || pyenv install 3.10.12
+                - pyenv global 3.10.12
+                - python --version  # Verifying Python version
+                # Install and verify Conan
+                - pip install conan==1.61.0
+                - conan --version
+                - pip install cmake==3.25.0
+                - cmake --version
+                - export CONAN_USER_HOME="~/"
+                - which conan
+                - conan remote list
+                - ls -lrta $HOME/.pyenv/
+                - ls -lrta $HOME/.pyenv/shims/
+                - conan remote list | grep -q "^artifactory_remote" || conan remote add artifactory_remote http://art01:8081/artifactory/api/conan/inuitive-conan-local
+                - conan user -p $ARTIFACTORY_API_KEY -r artifactory_remote $ARTIFACTORY_USERNAME
+                - conan remote list
+                - conan search "fw_x64*/4.34*" -r artifactory_remote
+                - export PATH="~/.pyenv/shims/:$PATH"
+                # Download and setup Gradle
+                - ls -lrta ~/
+                - chmod +x ./configuration/build.sh
+                - ./configuration/build.sh "linux_gcc-7.4_x86_64"
+                - conan remove "*/*" -f
+                - echo "Build and test processes completed."

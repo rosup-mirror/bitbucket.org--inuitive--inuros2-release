@@ -1,0 +1,1038 @@
+pipeline{
+    agent none
+    
+    parameters { 
+        string(name: 'BRANCH_NAME', defaultValue: 'master', description: 'Pick something')
+        string(name: 'BUILD_VERSION', defaultValue: '4.36.0000.00', description: 'Version Number recived from main pipeline')
+        string(name: 'inucommonVersion', defaultValue: '', description: 'Insert a specific inucommon version to use during build')
+		string(name: 'inualgoruntimeVersion', defaultValue: '', description: 'Insert a specific inualgoruntime version to use during compilation')    
+    }
+    environment {
+        CONAN_CRED = credentials("ConanCred")
+        WIN_CONAN_PATH="C:/Program Files/Conan/conan/conan.exe"
+        ARM_CONAN_PATH="/usr/local/bin/conan"
+    }
+    options { 
+        timestamps () 
+        disableConcurrentBuilds()
+        skipDefaultCheckout()
+    }
+    stages{
+        stage("check_out") {
+            when { branch BRANCH_NAME }
+            parallel {
+                stage('Checkout_linux_x86_64-UB11') {
+                    agent {  label "UB11" }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }             
+
+                stage("Checkout_linux_7.4_x86_64-python-UB05") {
+                    agent {
+                        node {
+                            label "UB05"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-python_7.4_x86_64-' + env.BRANCH_NAME
+                        }
+                    }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }  
+
+                stage("Checkout_linux_5.4_x86_64-UB03") {
+                    agent { label "UB03-1" }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }
+
+                stage("Checkout_linux_7.3_armv8-UB10") {
+                    agent {
+                        node {
+                            label "UB10"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-7.3_armv8'
+                        }
+                    }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }
+
+                stage("Checkout_llinux_7.3_armv8-python-3.6-inu-arm-19") {
+                    agent {
+                        node {
+                            label "inu-arm-19"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-7.3_armv8'
+                        }
+                    }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }
+
+                 stage("Checkout_linux_7.3_armv8-python-3.10-inu-arm-20") {
+                     agent {
+                         node {
+                             label "inu-arm-20"
+                             customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-7.3_armv8'
+                         }
+                     }
+                     steps { script { gitClone(env.BRANCH_NAME) } }
+                 }
+
+                stage("Checkout_linux_5.4_armv8-UB20") {
+                    agent {
+                        node {
+                            label "UB20"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-5.4_armv8'
+                        }
+                    }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }
+
+                stage("Checkout_android_ndk23b-UB06") {
+                    agent { label "UB06-1" }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }
+
+                stage("Checkout_windows-Release-LAB2-DSK") {
+                    agent { label "LAB2-DSK" }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }
+
+                stage("Checkout_windows-Debug-LAB3") {
+                    agent { label "LAB3" }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }
+
+                stage("Checkout_Doxygen-LAB2-DSK") {
+                    agent {
+                        node{
+                            label "LAB2-DSK"
+                            customWorkspace 'workspace/Doxygen_build_' + env.BRANCH_NAME
+                        }
+                    }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }
+
+                stage("Checkout_DSR_Config-LAB3-DESK") {
+                    agent {
+                        node{
+                            label "LAB3"
+                            customWorkspace 'workspace/DSR_Config_' + env.BRANCH_NAME
+                        }
+                    }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }
+            }
+        }
+        stage("updateVersion") {
+            when {
+                branch BRANCH_NAME
+            }
+            parallel {
+                stage("linux_x86_64-UB11") {
+                    agent {
+                        label "UB11"
+                    }
+                    steps {
+                        sh '''
+                            rm -rf /local/home/.gradle/caches
+                            set -x
+                            plt="linux_gcc-7.4_x86_64"
+                            ##############- Promote Version -##############
+                            chmod +x configuration/promote_version.sh
+                            echo ${BUILD_VERSION}
+                            ./configuration/promote_version.sh ${BUILD_VERSION} ${plt} 
+                        '''
+                    }
+                }
+                stage("linux_7.4_x86_64-python-UB05") {
+                    agent {
+                        node {
+                            label "UB05"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-python_7.4_x86_64-' + env.BRANCH_NAME
+                        }
+                    }
+                    steps {
+                        sh '''
+                            set -x
+                            plt="linux_gcc-7.4_x86_64"
+                            ##############- Promote Version -##############
+                            chmod +x configuration/promote_version.sh
+                            echo ${BUILD_VERSION}
+                            ./configuration/promote_version.sh ${BUILD_VERSION} ${plt} 
+                        '''
+                    }
+                }
+                stage("linux_5.4_x86_64-UB03") {
+                    agent {
+                        label "UB03-1"
+                    }
+                    steps {
+                        sh '''
+                            set -x
+                            plt="linux_gcc-5.4_x86_64"
+                            ##############- Promote Version -##############
+                            chmod +x configuration/promote_version.sh
+                            echo ${BUILD_VERSION}
+                            ./configuration/promote_version.sh ${BUILD_VERSION} ${plt}
+                        '''
+                    }
+                }
+                stage("linux_7.3_armv8-UB10") {
+                    agent {
+                        node {
+                            label "UB10"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-7.3_armv8'
+                        }
+                    }
+                    steps {
+                        sh '''
+                            set -x
+                            plt="linux_gcc-7.3_armv8"
+                            ##############- Promote Version -##############
+                            chmod +x configuration/promote_version.sh
+                            echo ${BUILD_VERSION}
+                            ./configuration/promote_version.sh ${BUILD_VERSION} ${plt}
+                        '''
+                    }
+                }
+                stage("linux_7.3_armv8-python-3.6-inu-arm-19") {
+                    agent {
+                        node {
+                            label "inu-arm-19"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-7.3_armv8'
+                        }
+                    }
+                    steps {
+                        sh '''
+                            set -x
+                            plt="linux_gcc-7.3_armv8"
+                            ##############- Promote Version -##############
+                            chmod +x configuration/promote_version.sh
+                            echo ${BUILD_VERSION}
+                            ./configuration/promote_version.sh ${BUILD_VERSION} ${plt}
+                        '''
+                    }
+                }
+                 stage("linux_7.3_armv8-python-3.10-inu-arm-20") {
+                     agent {
+                         node {
+                             label "inu-arm-20"
+                             customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-7.3_armv8'
+                         }
+                     }
+                     steps {
+                         sh '''
+                             set -x
+                             plt="linux_gcc-7.3_armv8"
+                             ##############- Promote Version -##############
+                             chmod +x configuration/promote_version.sh
+                             echo ${BUILD_VERSION}
+                             ./configuration/promote_version.sh ${BUILD_VERSION} ${plt}
+                         '''
+                     }
+                 }
+                stage("linux_5.4_armv8-UB20") {
+                    agent {
+                        node {
+                            label "UB20"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-5.4_armv8'
+                        }
+                    }
+                    steps {
+                        sh '''
+                            set -x
+                            plt="linux_gcc-5.4_armv8"
+                            ##############- Promote Version -##############
+                            chmod +x configuration/promote_version.sh
+                            echo ${BUILD_VERSION}
+                            ./configuration/promote_version.sh ${BUILD_VERSION} ${plt}
+                        '''
+                    }
+                }
+                stage("android_ndk23b-UB06") {
+                    agent {
+                        label "UB06-1"
+                    }
+                    steps {
+                        sh '''
+                            set -x
+                            plt="android_ndk23b_android-27-arm64-v8a"
+                            ##############- Promote Version -##############
+                            chmod +x configuration/promote_version.sh
+                            echo ${BUILD_VERSION}
+                            ./configuration/promote_version.sh ${BUILD_VERSION} ${plt}
+                        '''
+                    }
+                }
+                stage("windows-Release-LAB2-DSK") {
+                    agent { label "LAB2-DSK" }
+                    steps {
+                        sh '''
+                            set -x
+                            plt="x64"
+                            ##############- Promote Version -##############
+                            chmod +x configuration/promote_version.sh
+                            echo ${BUILD_VERSION}
+                            ./configuration/promote_version.sh ${BUILD_VERSION} ${plt}
+                        '''
+                    }
+                }
+                stage("windows-Debug-LAB3") {
+                    agent { label "LAB3" }
+                    steps {
+                        sh '''
+                        set -ex
+                        plt="x64"
+                        BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                        cp ./configuration/promote_version.sh ./.
+                        dos2unix promote_version.sh
+                        chmod +x promote_version.sh
+                        ./promote_version.sh "${BUILD_VERSION}" "${plt}"
+                        '''
+                    }
+                }
+                stage("Doxygen-LAB2-DSK") {
+                    agent {
+                        node{
+                            label "LAB2-DSK"
+                            customWorkspace 'workspace/Doxygen_build_' + env.BRANCH_NAME
+                        }
+                    }
+                    steps {
+                        sh '''
+                            set -x
+                            plt="x64"
+                            ##############- Promote Version -##############
+                            chmod +x configuration/promote_version.sh
+                            echo ${BUILD_VERSION}
+                            ./configuration/promote_version.sh ${BUILD_VERSION} ${plt}
+                        '''
+                    }
+                }
+                stage("DSR_Config-LAB3-DESK") {
+                    agent {
+                        node{
+                            label "LAB3"
+                            customWorkspace 'workspace/DSR_Config_' + env.BRANCH_NAME
+                        }
+                    }
+                    steps {
+                        sh '''
+                            set -x
+                            plt="x64"
+                            ##############- Promote Version -##############
+                            chmod +x configuration/promote_version.sh
+                            echo ${BUILD_VERSION}
+                            ./configuration/promote_version.sh ${BUILD_VERSION} ${plt}
+                        '''
+                    }
+                }
+            }
+        }
+        stage("build") {
+            when {
+                branch BRANCH_NAME
+            }
+            parallel {
+                stage("linux_x86_64-UB11") { 
+                    agent {
+                        label "UB11"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            WORK_DIR=$(pwd)
+                            chmod 777 configuration/change_python_link_file.sh
+                            ./configuration/change_python_link_file.sh
+                            export PATH=/usr/local/bin/:$PATH
+                            chmod +x ./configuration/build.sh
+                            ./configuration/build.sh linux_gcc-7.4_x86_64 
+                        '''
+                    }
+                }
+                stage("linux_7.4_x86_64-python-UB05") {
+                    agent {
+                        node {
+                            label "UB05"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-python_7.4_x86_64-' + env.BRANCH_NAME
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            WORK_DIR=$(pwd)
+                            git submodule update --init --recursive
+                            chmod 777 configuration/change_python_link_file.sh
+                            ./configuration/change_python_link_file.sh
+                            export PATH=/usr/local/bin/:$PATH
+                            cp configuration/build_python.sh ./
+                            chmod +x build_python.sh
+                            ./build_python.sh linux_gcc-7.4_x86_64 3.10.12
+                        '''
+                    }
+                }
+                stage("linux_5.4_x86_64-UB03") {
+                    agent {
+                        label "UB03-1"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod 777 configuration/change_python_link_file.sh
+                            ./configuration/change_python_link_file.sh
+                            export PATH=/usr/local/bin/:$PATH
+                            chmod +x  ./configuration/build.sh
+                            ./configuration/build.sh linux_gcc-5.4_x86_64
+                        '''
+                    }
+                }
+                stage("linux_7.3_armv8-UB10") {
+                    agent {
+                        node {
+                            label "UB10"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-7.3_armv8'
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod 777 configuration/change_python_link_file.sh
+                            ./configuration/change_python_link_file.sh
+                            export PATH=/usr/local/bin/:$PATH
+                            chmod +x  ./configuration/build.sh
+                            ./configuration/build.sh linux_gcc-7.3_armv8
+                        '''
+                    }
+                }
+                stage("linux_7.3_armv8-python-3.6-inu-arm-19") {
+                    agent {
+                        node {
+                            label "inu-arm-19"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-7.3_armv8'
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            cp configuration/build_python_arm.sh ./.
+                            chmod 777 build_python_arm.sh
+                            ./build_python_arm.sh "linux_gcc-7.3_armv8" "3.6.9"
+                        '''
+                    }
+                }
+                 stage("linux_7.3_armv8-python-3.10-inu-arm-20") {
+                     agent {
+                         node {
+                             label "inu-arm-20"
+                             customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-7.3_armv8'
+                         }
+                     }
+                     options { skipDefaultCheckout() }
+                     steps {
+                         sh '''
+                             git submodule update --init --recursive
+                             cp configuration/build_python_arm.sh ./.
+                             chmod 777 build_python_arm.sh
+                             ./build_python_arm.sh "linux_gcc-7.3_armv8" "3.10.12"
+                         '''
+                     }
+                 }
+                stage("linux_5.4_armv8-UB20") {
+                    agent {
+                        node {
+                            label "UB20"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-5.4_armv8'
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            #chmod 777 configuration/change_python_link_file.sh
+                            #./configuration/change_python_link_file.sh
+                            export PATH=/usr/local/bin/:$PATH
+                            chmod +x  ./configuration/build.sh
+                            ./configuration/build.sh linux_gcc-5.4_armv8
+                        '''
+                    }
+                }
+                stage("windows-Release-LAB2-DSK") {
+                    agent { label "LAB2-DSK" }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        //InuDev:
+                        sh '''
+                            export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                            export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+                            CMAKE_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake"
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                            export INUDEV_OPEN_SOURCE=false
+                            #export BOOST_PATH=""
+
+                            "${CMAKE_PATH}" . -G "Visual Studio 16 2019" -DUSE_CONAN=True  -DCLEAN_CONAN=TRUE -DCMAKE_BUILD_TYPE=Release -DBUILD_PYTHON=ALL -DCONAN_COMMAND="${WIN_CONAN_PATH}" -Bout/build/Release_x64
+                            if [ "$?" != "0" ]; then
+                                echo "error ${CMAKE_PATH} InuDev Release_x64 failed Exit..."
+                                exit 1
+                            fi
+                        '''
+                        bat '''
+                            set DEVENV_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/devenv.com"
+
+                            %DEVENV_PATH% "out/build/Release_x64/InuDev.sln" /build "Release|x64"
+                            if not %errorlevel% == 0 set EXIT_FLAG=1
+
+                            exit %EXIT_FLAG%
+                        '''
+                        //Sandbox && DualSensors:
+                        sh '''
+                            export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                            export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+                            CMAKE_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake"
+                            export PCL_ROOT="C:/Program Files/PCL 1.13.1"
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                            "${CMAKE_PATH}" -SSandBox/SandBox -G "Visual Studio 16 2019" -DUSE_CONAN=True -DPCL_ROOT="${PCL_ROOT}" -DCMAKE_BUILD_TYPE=Release -DCONAN_COMMAND="${WIN_CONAN_PATH}" -BSandBox/SandBox/out/build/Release_x64
+                            if [ "$?" != "0" ]; then
+                                echo "error ${CMAKE_PATH} SandBox/SandBox PCL_ROOT=${PCL_ROOT} Release_x64 failed Exit..."
+                                exit 1
+                            fi
+
+                            "${CMAKE_PATH}" -SDualSensors -G "Visual Studio 16 2019" -DUSE_CONAN=True -DCMAKE_BUILD_TYPE=Release -DCONAN_COMMAND="${WIN_CONAN_PATH}" -BDualSensors/out/build/Release_x64
+                            if [ "$?" != "0" ]; then
+                                echo "error ${CMAKE_PATH} DualSensors Release_x64 failed Exit..."
+                                exit 1
+                            fi
+                        '''
+                        bat '''
+                            set DEVENV_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/devenv.com"
+                            %DEVENV_PATH% "SandBox/SandBox/out/build/Release_x64/SandBox.sln" /build "Release|x64"
+                            if not %errorlevel% == 0 set EXIT_FLAG=1
+                            %DEVENV_PATH% "DualSensors/out/build/Release_x64/DualSensors.sln" /build "Release|x64"
+                            if not %errorlevel% == 0 set EXIT_FLAG=1
+                            exit %EXIT_FLAG%
+                        '''
+                        //Sandbox without pcl:
+                        sh '''
+                            export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                            export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+                            CMAKE_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake"
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                            "${CMAKE_PATH}" -SSandBox/SandBox -G "Visual Studio 16 2019" -DUSE_CONAN=True -DPCL_ROOT="" -DCMAKE_BUILD_TYPE=Release -DCONAN_COMMAND="${WIN_CONAN_PATH}" -DSLAM_VIEWER=True -BSandBox/SandBox/out/build/Release_x64
+                            if [ "$?" != "0" ]; then
+                                echo "error ${CMAKE_PATH} SandBox/SandBox Release_x64 failed Exit..."
+                                exit 1
+                            fi
+                        '''
+                        bat '''
+                            set DEVENV_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/devenv.com"
+                            %DEVENV_PATH% "SandBox/SandBox/out/build/Release_x64/SandBox.sln" /build "Release|x64"
+                            if not %errorlevel% == 0 set EXIT_FLAG=1
+                            exit %EXIT_FLAG%
+                        '''
+                    }
+                }
+                stage("windows-Debug-LAB3") {
+                    agent { label "LAB3" }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        //InuDev:
+                        sh '''
+                            export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                            export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+                            CMAKE_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake"
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                            export INUDEV_OPEN_SOURCE=false
+                            #export BOOST_PATH=""
+                            "${CMAKE_PATH}" . -G "Visual Studio 16 2019" -DUSE_CONAN=True -DCLEAN_CONAN=TRUE -DCMAKE_BUILD_TYPE=Debug -DBUILD_PYTHON=ALL -DCONAN_COMMAND="${WIN_CONAN_PATH}" -D INUSTREAMS_ONLY=TRUE -DBUILD_PYTHON=NONE -Bout/build/Debug_x64
+                            if [ "$?" != "0" ]; then
+                                echo "error ${CMAKE_PATH} InuDev Debug_x64 failed Exit..."
+                                exit 1
+                            fi
+                        '''
+                        bat '''
+                            set DEVENV_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/devenv.com"
+
+                            %DEVENV_PATH% "out/build/Debug_x64/InuDev.sln" /build "Debug|x64"
+                            if not %errorlevel% == 0 set EXIT_FLAG=1
+
+                            exit %EXIT_FLAG%
+                        '''
+                        //Sandbox && DualSensors:
+                        sh '''
+                            export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                            export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+                            CMAKE_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake"
+                            export PCL_ROOT="C:/Program Files/PCL 1.13.1"
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+                            "${CMAKE_PATH}" -SSandBox/SandBox -G "Visual Studio 16 2019" -DUSE_CONAN=True -DPCL_ROOT="${PCL_ROOT}" -DCMAKE_BUILD_TYPE=Debug -DCONAN_COMMAND="${WIN_CONAN_PATH}" -BSandBox/SandBox/out/build/Debug_x64
+                            if [ "$?" != "0" ]; then
+                                echo "error ${CMAKE_PATH} SandBox/SandBox PCL_ROOT=${PCL_ROOT} Debug_x64 failed Exit..."
+                                exit 1
+                            fi
+
+                            "${CMAKE_PATH}" -SDualSensors -G "Visual Studio 16 2019" -DUSE_CONAN=True -DCMAKE_BUILD_TYPE=Debug -DCONAN_COMMAND="${WIN_CONAN_PATH}" -BDualSensors/out/build/Debug_x64
+                            if [ "$?" != "0" ]; then
+                                echo "error ${CMAKE_PATH} DualSensors Debug_x64 failed Exit..."
+                                exit 1
+                            fi
+                        '''
+                        bat '''
+                            set DEVENV_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/devenv.com"
+                            %DEVENV_PATH% "SandBox/SandBox/out/build/Debug_x64/SandBox.sln" /build "Debug|x64"
+                            if not %errorlevel% == 0 set EXIT_FLAG=1
+                            %DEVENV_PATH% "DualSensors/out/build/Debug_x64/DualSensors.sln" /build "Debug|x64"
+                            if not %errorlevel% == 0 set EXIT_FLAG=1
+                            exit %EXIT_FLAG%
+                        '''
+                        //Sandbox without pcl:
+                        sh '''
+                            export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                            export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+                            CMAKE_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake"
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                            "${CMAKE_PATH}" -SSandBox/SandBox -G "Visual Studio 16 2019" -DUSE_CONAN=True -DPCL_ROOT="" -DCMAKE_BUILD_TYPE=Debug -DCONAN_COMMAND="${WIN_CONAN_PATH}" -DSLAM_VIEWER=True -BSandBox/SandBox/out/build/Debug_x64
+                            if [ "$?" != "0" ]; then
+                                echo "error ${CMAKE_PATH} SandBox/SandBox Debug_x64 failed Exit..."
+                                exit 1
+                            fi
+                        '''
+                        bat '''
+                            set DEVENV_PATH="C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/devenv.com"
+                            %DEVENV_PATH% "SandBox/SandBox/out/build/Debug_x64/SandBox.sln" /build "Debug|x64"
+                            if not %errorlevel% == 0 set EXIT_FLAG=1
+                            exit %EXIT_FLAG%
+                        '''
+                    }
+                }
+                stage("Doxygen-LAB2-DSK") {
+                    agent {
+                        node{
+                            label "LAB2-DSK"
+                            customWorkspace 'workspace/Doxygen_build_' + env.BRANCH_NAME
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        bat '''
+                            set EXIT_FLAG=0
+                            set DOXY="C:/Program Files/doxygen/bin/doxygen.exe"
+                            set WORK_DIR=%cd%
+                            echo %WORK_DIR%
+
+                            cd %WORK_DIR%/InuDev/docs
+
+                            %DOXY% DoxyfileAPI
+                            if not %errorlevel%==0 set EXIT_FLAG=1
+
+                            %DOXY% DoxyfileAPIExt
+                            if not %errorlevel%==0 set EXIT_FLAG=1
+
+                            rem Don't build Full - it takes too much time
+                            rem %DOXY% DoxyfileFull
+                            rem if not %errorlevel%==0 set EXIT_FLAG=1
+
+                            exit %EXIT_FLAG%
+                        '''
+                    }
+                }
+                stage("DSR_Config-LAB3-DESK") {
+                    agent {
+                        node{
+                            label "LAB3"
+                            customWorkspace 'workspace/DSR_Config_' + env.BRANCH_NAME
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            cd ./configuration/dsr || exit 1
+                            chmod +x create_dsr_config.sh
+                            ./create_dsr_config.sh || exit 1
+                        '''
+                    }
+                }
+            }
+        }
+        stage("build_android_ndk23b-UB06") {
+            agent { label "UB06-1" }
+            when {
+                branch BRANCH_NAME
+            }
+            options { skipDefaultCheckout() }
+            steps {
+                sh '''
+                    rm -rf /local/home/.gradle/caches
+                    chmod +x  ./configuration/build.sh
+                    ./configuration/build.sh android_ndk23b_android-27-arm64-v8a
+                '''
+            }
+        }
+        stage("deploy") {
+            when {
+                anyOf {
+                    branch 'dev'
+                    branch 'master'
+                    branch 'InuSW_*'
+                }
+            }
+            parallel {
+                stage("linux_x86_64-UB11") {
+                    agent {
+                        label "UB11"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            TARGET_BUILD_MAC="cmadmin@ub05"
+                            scp "${TARGET_BUILD_MAC}":"/local/home/jenkins02/workspace/inuservice-python_7.4_x86_64-${BRANCH_NAME}/bin/linux_gcc-7.4_x86_64/libInuStreamsPyth_3_10_12.so" "./bin/linux_gcc-7.4_x86_64/"
+                            chmod +x ./configuration/deploy.sh
+                            ./configuration/deploy.sh linux_gcc-7.4_x86_64
+                        '''
+                    }
+                }
+                stage("linux_5.4_x86_64-UB03") {
+                    agent {
+                        label "UB03-1"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod +x ./configuration/deploy.sh
+                            ./configuration/deploy.sh linux_gcc-5.4_x86_64
+                        '''
+                    }
+                }
+                stage("linux_7.3_armv8-UB10") {
+                    agent {
+                        node {
+                            label "UB10"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-7.3_armv8'
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            TARGET_BUILD_MAC="cmadmin@192.168.81.67" #inu-arm-19
+                            scp "${TARGET_BUILD_MAC}":"/local/home/jenkins02/workspace/inuservice-${BRANCH_NAME}-7.3_armv8/bin/linux_gcc-7.3_armv8/libInuStreamsPyth_3_6_9.so" "bin/linux_gcc-7.3_armv8/libInuStreamsPyth_3_6_9.so"
+
+                            TARGET_BUILD_MAC="cmadmin@192.168.81.69" #inu-arm-20
+                            scp "${TARGET_BUILD_MAC}":"/local/home/jenkins02/workspace/inuservice-${BRANCH_NAME}-7.3_armv8/bin/linux_gcc-7.3_armv8/libInuStreamsPyth_3_10_12.so" "bin/linux_gcc-7.3_armv8/libInuStreamsPyth_3_10_12.so"
+                            
+                            chmod +x ./configuration/deploy.sh
+                            ./configuration/deploy.sh linux_gcc-7.3_armv8
+                        '''
+                    }
+                }
+                stage("linux_5.4_armv8-UB20") {
+                    agent {
+                        node {
+                            label "UB20"
+                            customWorkspace '/local/home/jenkins02/workspace/inuservice-' + env.BRANCH_NAME + '-5.4_armv8'
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod +x ./configuration/deploy.sh
+                            ./configuration/deploy.sh linux_gcc-5.4_armv8
+                        '''
+                    }
+                }
+                stage("android_ndk23b") {
+                    agent {
+                        label "UB06-1"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod +x ./configuration/deploy.sh
+                            ./configuration/deploy.sh android_ndk23b_android-27-arm64-v8a
+                        '''
+                    }
+                }
+                stage("windows-Release-LAB2-DSK") {
+                    agent { label "LAB2-DSK" }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        powershell '''
+							$ErrorActionPreference = "Stop"
+
+							$outputDir = Get-Location
+							$relativePath = $outputDir.Path.Substring(2)  
+
+							Write-Host "=== Debug: outputDir = $outputDir"
+							Write-Host "=== Debug: relativePath = $relativePath"
+
+							$lastDir = Split-Path -Leaf $relativePath
+							$baseDir = $lastDir -replace '_\\d+$', ''
+
+							$parentPath = Split-Path $relativePath
+							$cleanedPath = Join-Path $parentPath $baseDir
+
+							Write-Host "=== Debug: lastDir = $lastDir"
+							Write-Host "=== Debug: baseDir = $baseDir"
+							Write-Host "=== Debug: parentPath = $parentPath"
+							Write-Host "=== Debug: cleanedPath = $cleanedPath"
+
+							$remoteBase = '\\\\lab3-desk\\d$' + $cleanedPath
+							Write-Host "=== Debug: remoteBase = $remoteBase"
+
+							$maxDir = ""
+							for ($i = 0; $i -le 50; $i++) {
+								$suffix = if ($i -eq 0) { "" } else { "_$i" }
+								$candidate = "${remoteBase}${suffix}"
+								Write-Host "=== Checking: $candidate"
+								if (Test-Path $candidate) {
+									Write-Host ">>> Found: $candidate"
+									$maxDir = $candidate
+								}
+							}
+
+							if (-not $maxDir) {
+								Write-Error "No matching remote directory found"
+								exit 1
+							}
+
+							Write-Host ">>> Using remote dir: $maxDir"
+
+							New-Item -Path "$outputDir\\bin" -ItemType Directory -Force | Out-Null
+							New-Item -Path "$outputDir\\lib" -ItemType Directory -Force | Out-Null
+							New-Item -Path "$outputDir\\SandBox\\SandBox\\bin" -ItemType Directory -Force | Out-Null
+
+							Copy-Item "$maxDir\\bin\\*" "$outputDir\\bin\\" -Recurse -Force
+							Copy-Item "$maxDir\\lib\\*" "$outputDir\\lib\\" -Recurse -Force
+							Copy-Item "$maxDir\\SandBox\\SandBox\\bin\\*" "$outputDir\\SandBox\\SandBox\\bin\\" -Recurse -Force
+
+							Write-Host "=== Debug files copied successfully."
+                        '''
+                        sh '''
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+                            echo ${BUILD_VERSION}
+                            export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                            export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+
+                            PKG_VER=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                            "${WIN_CONAN_PATH}" remove inuservice_x64/${PKG_VER} -f
+                            "${WIN_CONAN_PATH}" remove inusandbox_x64/${PKG_VER} -f
+                            "${WIN_CONAN_PATH}" remove inudualsensors_x64/${PKG_VER} -f
+
+                            cp InuDev/conan/x64/conanfile.py .
+                            "${WIN_CONAN_PATH}" create . inuitive/prod
+                            cp SandBox/conan/x64/conanfile.py .
+                            "${WIN_CONAN_PATH}" create . inuitive/prod
+                            cp DualSensors/conan/x64/conanfile.py .
+                            "${WIN_CONAN_PATH}" create . inuitive/prod
+                            rm conanfile.py
+
+                            "${WIN_CONAN_PATH}" upload inuservice_x64/${PKG_VER}@inuitive/prod -r artifact-remote --all
+                            "${WIN_CONAN_PATH}" upload inusandbox_x64/${PKG_VER}@inuitive/prod -r artifact-remote --all
+                            "${WIN_CONAN_PATH}" upload inudualsensors_x64/${PKG_VER}@inuitive/prod -r artifact-remote --all
+                        '''
+                    }
+                }
+                stage("Doxygen-LAB2-DSK") {
+                    agent {
+                        node{
+                            label "LAB2-DSK"
+                            customWorkspace 'workspace/Doxygen_build_' + env.BRANCH_NAME
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            ##############- Definitions -##############
+                            set -x
+                            WORK_DIR=$(pwd)
+                            echo WORK_DIR - $WORK_DIR
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                            export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                            export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+
+                            ##############- upload to conan -##############
+                            cp ${WORK_DIR}/InuDev/docs/API/html/InuDev.chm ${WORK_DIR}
+                            cp "${WORK_DIR}/InuDev/conan/Doxygen/conanfile.py" .
+                            "${WIN_CONAN_PATH}" remove doxygen/${BUILD_VERSION} -f
+                            "${WIN_CONAN_PATH}" create . inuitive/prod
+                            rm conanfile.py
+                            "${WIN_CONAN_PATH}" upload "doxygen/${BUILD_VERSION}@inuitive/prod" -r artifact-remote --all
+                            rm InuDev.chm
+                        '''
+                    }
+                }
+                stage("DSR_Config-LAB3-DESK") {
+                    agent {
+                        node{
+                            label "LAB3"
+                            customWorkspace 'workspace/DSR_Config_' + env.BRANCH_NAME
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            ##############- Definitions -##############
+                            set -x
+                            WORK_DIR=$(pwd)
+                            echo WORK_DIR - $WORK_DIR
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                            export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                            export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+
+                            cd ./configuration/dsr/algodev/proj/calibration/inu_calib || exit 1
+                            ##############- upload to conan -##############
+                            cp ${WORK_DIR}/configuration/dsr/conanfile.py ./.
+                            "${WIN_CONAN_PATH}" remove dsr_config/${BUILD_VERSION} -f
+                            "${WIN_CONAN_PATH}" create . inuitive/prod
+                            rm conanfile.py
+                            "${WIN_CONAN_PATH}" upload "dsr_config/${BUILD_VERSION}@inuitive/prod" -r artifact-remote --all
+                        '''
+                    }
+                }
+            }
+        }
+        stage("InuDevDocs") {
+            agent { label 'UB11' }
+            when {
+                anyOf {
+                    branch 'dev'
+                    branch 'master'
+                    branch 'InuSW_*'
+                }
+            }
+            options { skipDefaultCheckout() }
+            steps {
+                sh '''
+                    set -x
+                    set -e
+                    WORK_DIR=$(pwd)
+                    echo WORK_DIR - $WORK_DIR
+                    BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                    chmod +x ./configuration/shared_to_local_path_converter.sh
+. ./configuration/shared_to_local_path_converter.sh || exit 1
+
+                    if [ -f conanfile.txt ];then
+                        rm -f conanfile.txt
+                    fi
+                    
+                    if [ -f conanfile.py ];then
+                        rm -f conanfile.py
+                    fi
+                    cp "InuDev/conan/inudev_docs/conanfile.txt" ./
+                    "${CONAN_PATH}" install . --build=missing
+                    if [ "$?" != "0" ]; then
+                        echo "error: Conan installtion failed!"
+                        exit 1
+                    fi
+
+                    chm2pdf --book InuDev/docs/InuDev.chm
+                    if [ "$?" != "0" ]; then
+                        echo "chm2pdf on InuDev.chm failed.  Exit..."
+                        exit 1
+                    fi
+
+                    "${CONAN_PATH}" remove inudev_docs/${BUILD_VERSION} -f
+                    rm conanfile.txt
+
+                    cp "InuDev/conan/inudev_docs/conanfile.py" ./.
+                    "${CONAN_PATH}" create . inuitive/prod
+                    rm conanfile.py
+                    "${CONAN_PATH}" upload "inudev_docs/${BUILD_VERSION}@inuitive/prod" -r artifact-remote --all
+                '''
+            }
+        }
+        stage("tagging") {
+            agent { label 'UB11' }
+            when {
+                beforeAgent true
+                anyOf {
+                    branch 'dev'
+                    branch 'master'
+                    branch 'InuSW_*'
+                }
+            }
+            options { skipDefaultCheckout() }
+            steps {
+                sh '''
+                    BUILD_VERSION=$(echo $(cat include/Version.h | grep "define IAF_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+                    if [ $(git tag -l "${BUILD_VERSION}") ]; then
+                        git tag -d ${BUILD_VERSION}
+                    fi
+                    if [ "$(git ls-remote --tags origin "${BUILD_VERSION}")" ]; then
+                        git push --delete origin ${BUILD_VERSION}
+                    fi
+                    git tag -a ${BUILD_VERSION} -m "adding tag for version: ${BUILD_VERSION}"
+                    git push origin ${BUILD_VERSION}
+                    echo ${BUILD_VERSION} > jenkins_ui_version.txt
+                '''
+                script {
+                    env.VERSION = readFile('jenkins_ui_version.txt').trim()
+                    currentBuild.displayName = "#${BUILD_NUMBER} - ${env.VERSION}"
+                }
+            }
+        }
+    }
+    post{
+        always{
+            echo "=========== Pipeline finished. Check next messages. ==============="
+        }
+        success{
+            echo "================= Pipeline executed successfully =================="
+        }
+        failure {
+            script {
+                def buildLogUrl = "${env.BUILD_URL}console"
+                def emailContent = """
+                    <p>Build Status: FAILURE</p>
+					<p>Project: <a href="${env.JOB_URL}">${env.JOB_NAME}</a></p>
+                    <p>Build Number: ${env.BUILD_NUMBER}</p>
+                    <p>See the <a href="${buildLogUrl}">Build Log</a></p>
+                """
+
+                emailext(
+                    subject: "FAILURE: Jenkins Build - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                    body: emailContent,
+                    to: 'devops@inuitive-tech.com, odedn@inuitive-tech.com, idol@inuitive-tech.com'
+                )
+            }
+        }
+    }
+}
+
+def gitClone(String branch) {
+    deleteDir()
+    
+    def maxAttempts = 5
+    def attempts = 0
+    def success = false
+
+    echo "Jenkins detected branch: ${branch}"
+
+    while (attempts < maxAttempts && !success) {
+        attempts++
+        try {
+            sh """
+                set -e
+                export `env | grep BRANCH_NAME`
+                echo "BRANCH_NAME =  $BRANCH_NAME"
+                echo "Cloning branch: '${BRANCH_NAME}'"
+                git clone --single-branch --branch "${BRANCH_NAME}" git@bitbucket.org:inuitive/sdk.git .
+                echo "Clone completed successfully!"
+                CURRENT_BRANCH=\$(git rev-parse --abbrev-ref HEAD)
+                echo "Cloned branch: \$CURRENT_BRANCH"
+                if [ "\$CURRENT_BRANCH" != "${BRANCH_NAME}" ]; then
+                    echo "Error: Expected branch '${BRANCH_NAME}', but got '\$CURRENT_BRANCH'"
+                    exit 1
+                fi
+                git status
+            """
+            success = true
+        } catch (Exception e) {
+            echo "Attempt ${attempts} failed: ${e.getMessage()}"
+            if (attempts == maxAttempts) {
+                error "Git clone failed after ${maxAttempts} attempts."
+            }
+            sleep time: 5, unit: 'SECONDS'
+        }
+    }
+}

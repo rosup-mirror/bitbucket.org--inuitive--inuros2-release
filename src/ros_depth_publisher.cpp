@@ -553,7 +553,7 @@ namespace __INUROS__NAMESPACE__ {
 
         RCLCPP_INFO_STREAM(logger, __INUROS_FUNCTION_NAME__ << ": " << getName() << " Init depth stream with output format: " << mOutputFormat <<
         " and post processing: " << tmpPostProcessing);
-        err = std::static_pointer_cast<InuDev::CDepthStreamExt>(stream)->Init((InuDev::CDepthStream::EOutputFormat)mOutputFormat, (InuDev::CDepthProperties::EPostProcessing)tmpPostProcessing);
+        err = std::static_pointer_cast<InuDev::CDepthStream>(stream)->Init((InuDev::CDepthStream::EOutputFormat)mOutputFormat, (InuDev::CDepthProperties::EPostProcessing)tmpPostProcessing);
         if (err != InuDev::EErrorCode::eOK)
         {
             RCLCPP_ERROR_STREAM(logger, __INUROS_FUNCTION_NAME__ << ": " << getName() << " Init depth stream returned an error : " << int(err));
@@ -565,7 +565,7 @@ namespace __INUROS__NAMESPACE__ {
             RCLCPP_INFO_STREAM(logger, __INUROS_FUNCTION_NAME__ << ": " << getName() << " Activate hole fill from SDK with max radius: " << mHFmaxRadius);
             InuDev::CHoleFillFilterParams params;
             params.MaxRadius = mHFmaxRadius;
-            err = std::static_pointer_cast<InuDev::CDepthStreamExt>(stream)->SetHoleFillParams(params);
+            err = std::static_pointer_cast<InuDev::CDepthStream>(stream)->SetHoleFillParams(params);
         }
 
         if (mOutlierRemoveFilterSDK)
@@ -574,7 +574,7 @@ namespace __INUROS__NAMESPACE__ {
             InuDev::COutlierRemoveParams params;
             params.MaxPercent = mORpercent * 0.01f;
             params.MinDist = mORminDist;
-            err = std::static_pointer_cast<InuDev::CDepthStreamExt>(stream)->SetOutlierRemoveParams(params);
+            err = std::static_pointer_cast<InuDev::CDepthStream>(stream)->SetOutlierRemoveParams(params);
         }
 
         if (mTemporalFilterSDK)
@@ -584,7 +584,7 @@ namespace __INUROS__NAMESPACE__ {
             params.FilterLength = mTemporalBufferFrames;
             params.BAll = mTemporalProcessAllPixel;
             params.ThreadNum = mTemporalThreads;
-            err = std::static_pointer_cast<InuDev::CDepthStreamExt>(stream)->SetStaticTemporalFilterParams(params);
+            err = std::static_pointer_cast<InuDev::CDepthStream>(stream)->SetStaticTemporalFilterParams(params);
         }
 
 
@@ -593,7 +593,7 @@ namespace __INUROS__NAMESPACE__ {
         if (mPassthroughFilterSDK)
         {
             InuDev::CDisparityParams params;
-            err = std::static_pointer_cast<InuDev::CDepthStreamExt>(stream)->GetDisparityParams(params);
+            err = std::static_pointer_cast<InuDev::CDepthStream>(stream)->GetDisparityParams(params);
             if (err != InuDev::EErrorCode::eOK)
             {
                 RCLCPP_ERROR_STREAM(logger, __INUROS_FUNCTION_NAME__ << ": " << getName() << " GetDisparityParams return an error: " << " 0x" << std::hex << std::setw(8) << std::setfill('0') << int(err));
@@ -613,7 +613,7 @@ namespace __INUROS__NAMESPACE__ {
             if (mPTzmin != -1 || mPTzmax != -1)
             {
                 RCLCPP_INFO_STREAM(logger, __INUROS_FUNCTION_NAME__ << ": " << getName() << " Activate static pass through filter from SDK with mPTzmax : " << params.MaxDistance);
-                err = std::static_pointer_cast<InuDev::CDepthStreamExt>(stream)->SetDisparityParams(params);
+                err = std::static_pointer_cast<InuDev::CDepthStream>(stream)->SetDisparityParams(params);
             }
         }
 
@@ -640,11 +640,11 @@ namespace __INUROS__NAMESPACE__ {
 
         if (mParamsChannelID == -1)
         {
-            stream = std::static_pointer_cast<InuDev::CBaseStream>(sensor->getSensor()->CreateDepthStreamExt());
+            stream = std::static_pointer_cast<InuDev::CBaseStream>(sensor->getSensor()->CreateDepthStream());
         }
         else
         {
-            stream = std::static_pointer_cast<InuDev::CBaseStream>(sensor->getSensor()->CreateDepthStreamExt(mParamsChannelID));
+            stream = std::static_pointer_cast<InuDev::CBaseStream>(sensor->getSensor()->CreateDepthStream(mParamsChannelID));
         }
 
         if (!stream)
