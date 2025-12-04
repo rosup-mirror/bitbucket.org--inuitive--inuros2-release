@@ -9,7 +9,7 @@
  *
  */
 
-#include "InuErrorExt.h"
+#include "InuError.h"
 
 /**
  * \cond INTERNAL

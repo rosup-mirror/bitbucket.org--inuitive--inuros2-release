@@ -11,7 +11,11 @@ mkdir -p package_output/humble
 mkdir -p package_output/galactic
 touch "./package_output/${PROD_DIR}/InuSW_Version_${INUSW_VERSION_NUM}.txt"
 
-for build_machine in UB08 192.168.81.79 inu-arm-09 192.168.81.27; do
+#for build_machine in UB08 192.168.81.79 inu-arm-09 192.168.81.27; do
+#    TARGET_BUILD_MAC="cmadmin@${build_machine}"
+#    scp "${TARGET_BUILD_MAC}":"${JENKINS_WORKSPACE}/*.tar.gz" "./package_output" || scp "${TARGET_BUILD_MAC}":"${JENKINS_WORKSPACE}/*.deb" "./package_output/humble"
+#done
+for build_machine in UB08 192.168.81.27; do
     TARGET_BUILD_MAC="cmadmin@${build_machine}"
     scp "${TARGET_BUILD_MAC}":"${JENKINS_WORKSPACE}/*.tar.gz" "./package_output" || scp "${TARGET_BUILD_MAC}":"${JENKINS_WORKSPACE}/*.deb" "./package_output/humble"
 done

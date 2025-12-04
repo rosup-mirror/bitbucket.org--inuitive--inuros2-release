@@ -157,7 +157,7 @@
                 emailext(
                     subject: "FAILURE: Jenkins Build - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                     body: emailContent,
-                    to: 'devops@inuitive-tech.com , amiads@inuitive-tech.com'
+                    to: 'devops@inuitive-tech.com'
                 )
             }
         }

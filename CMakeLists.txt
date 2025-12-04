@@ -1,6 +1,61 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.16)
+
+
+set(USE_CONAN FALSE)
+set(INUSTREAMS_ONLY TRUE)
+set(INU_COMMON_ROOT ${CMAKE_SOURCE_DIR}/inucommon)
+set(BUILD_WITHOUT_ALGO_RUNTIME TRUE)
+set(BUILTIN_THIRD_PARTY TRUE)
+set(LOCAL_RESOURCES TRUE)
+
+# ---- Pick platform deterministically, BEFORE project() ----
+# Preferred: pass -DPLATFORM=aarch64 or -DPLATFORM=x86_64
+set(PLATFORM "" CACHE STRING "Target platform (aarch64|x86_64)")
+message(STATUS "Platfrom before: " ${PLATFORM})
+
+# Fallback: detect host arch if PLATFORM not provided
+if(NOT PLATFORM)
+  # Try uname -m (works on Linux even before project())
+  execute_process(
+    COMMAND uname -m
+    OUTPUT_VARIABLE _HOST_ARCH
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+  )
+  string(TOLOWER "${_HOST_ARCH}" _HOST_ARCH_LC)
+
+  if(_HOST_ARCH_LC MATCHES "^(aarch64|arm64)$")
+    set(PLATFORM aarch64)
+  elseif(_HOST_ARCH_LC MATCHES "^(x86_64|amd64|x64)$")
+    set(PLATFORM x86_64)
+  elseif(_HOST_ARCH_LC MATCHES "^armv7" OR _HOST_ARCH_LC MATCHES "^armv8")
+    # map 32/other arm as needed:
+    set(PLATFORM aarch64)  # <- change if you really target 32-bit
+  endif()
+endif()
+
+message(STATUS "Platfrom After: " ${PLATFORM})
+
+# Select and include platform file BEFORE project()
+if(PLATFORM STREQUAL "aarch64")
+  set(_plat_file "${CMAKE_SOURCE_DIR}/sdk/cmake/linux_gcc-7.3_armv8.cmake")
+elseif(PLATFORM STREQUAL "x86_64")
+  set(_plat_file "${CMAKE_SOURCE_DIR}/sdk/cmake/linux_gcc-7.4_x86_64.cmake")
+else()
+  message(FATAL_ERROR
+    "Couldn’t detect PLATFORM. Pass -DPLATFORM=aarch64 or -DPLATFORM=x86_64 "
+    "(uname -m='${_HOST_ARCH}')")
+endif()
+
+if(NOT EXISTS "${_plat_file}")
+  message(FATAL_ERROR "Platform file not found: ${_plat_file}")
+endif()
+include("${_plat_file}")
+
 project(inuros2)
 
+message(STATUS "add the SDK -  ${CMAKE_SOURCE_DIR}/sdk")
+add_subdirectory(${CMAKE_SOURCE_DIR}/sdk sdk) 
 
 ## Paths for InuDev components. May be overriden externally.
 if(DEFINED ENV{INUITIVE_STREAMS_INCLUDE})
@@ -25,7 +80,14 @@ else()
         /opt/ros/$ENV{ROS_DISTRO}/include
         /opt/ros/$ENV{ROS_DISTRO}/include/pcl_msgs
         /opt/ros/$ENV{ROS_DISTRO}/include/InuDev
+        $ENV{PCL_ROOT}
+        sdk/include
+        inucommon/include
         )
+  link_directories(
+	sdk/bin/${CMAKE_PLATFORM_NAME} 
+  	inucommon/bin/${CMAKE_PLATFORM_NAME}
+  	)
 endif()
 
 
@@ -79,10 +141,15 @@ find_package(sensor_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 #find_package(inuros2_messages REQUIRED)
 find_package(vision_msgs REQUIRED)
-find_package(PCL REQUIRED)
+#find_package(PCL REQUIRED)
+find_package(pcl_conversions REQUIRED)
+#find_package(pcl_ros REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(pcl_msgs REQUIRED)
+find_package(yaml_cpp_vendor REQUIRED)
 
-find_library(InuSw_Streams_Lib REQUIRED NAMES InuStreams PATHS ${INUITIVE_STREAMS_LIBS})
-find_library(InuSw_CommonUtils_Lib REQUIRED NAMES InuCommonUtilities PATHS ${INUITIVE_STREAMS_LIBS})
+#find_library(InuSw_Streams_Lib REQUIRED NAMES InuStreams PATHS ${INUITIVE_STREAMS_LIBS})
+#find_library(InuSw_CommonUtils_Lib REQUIRED NAMES InuCommonUtilities PATHS ${INUITIVE_STREAMS_LIBS})
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
@@ -135,6 +202,10 @@ set(dependencies
     #inuros2_messages
     vision_msgs
     rclcpp_lifecycle
+    pcl_conversions
+#    pcl_ros
+    pcl_msgs
+    yaml_cpp_vendor
     )
 
 set(library_name inuros2_node)
@@ -172,11 +243,10 @@ ${dependencies}
 )
 
 target_link_libraries(${library_name}
-        ${InuSw_Streams_Lib}
-        ${InuSw_CommonUtils_Lib}
+        InuStreams
+        InuCommonUtilities
         -lstdc++fs
         ${catkin_LIBRARIES}
-        ${PCL_LIBRARIES}
         #${INUITIVE_BIN}/libopencv_highgui.so.4.5
         #${INUITIVE_BIN}/libopencv_imgcodecs.so.4.5
         #${INUITIVE_BIN}/libopencv_imgproc.so.4.5
@@ -210,8 +280,8 @@ target_compile_features(inuros2_camera_node PUBLIC c_std_99 cxx_std_17)  # Requi
 
 ## Specify libraries to link a library or executable target against
 target_link_libraries(inuros2_camera_node
-        ${InuSw_Streams_Lib}
-        ${InuSw_CommonUtils_Lib}
+        InuStreams
+        InuCommonUtilities
         -lstdc++fs
         ${catkin_LIBRARIES}
         #${INUITIVE_BIN}/libopencv_highgui.so.4.5
@@ -220,6 +290,7 @@ target_link_libraries(inuros2_camera_node
         #${INUITIVE_BIN}/libopencv_core.so.4.5
         )
 
+        
 ament_target_dependencies(inuros2_camera_node
 ${dependencies}
 )
@@ -238,8 +309,8 @@ DESTINATION include
 )
 
 install(FILES
-    ${InuSw_Streams_Lib}
-    ${InuSw_CommonUtils_Lib}
+    sdk/bin/${CMAKE_PLATFORM_NAME}/libInuStreams.so
+    inucommon/bin/${CMAKE_PLATFORM_NAME}/libInuCommonUtilities.so
     DESTINATION lib
 )
 

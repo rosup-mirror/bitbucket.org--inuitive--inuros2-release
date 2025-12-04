@@ -34,11 +34,6 @@ fi
 
 pwd
 
-export INUITIVE_STREAMS_LIBS=/local/home/build_for_ros2/sdk/bin/${PLATFORM}
-export INUITIVE_STREAMS_INCLUDE=/local/home/build_for_ros2/sdk/include
-export INUITIVE_COMMON_INCLUDE=/local/home/build_for_ros2/inucommon/include
-export INUITIVE_COMMON_LIBS=/local/home/build_for_ros2/inucommon/bin/${PLATFORM}
-export INUITIVE_INUSW_INCLUDE_DIR=/local/home/ros2_ws/src/inuros2-jenkins02/from_conan/${PLATFORM}/Inuitive/InuDev/include
 export INUROS_DOC=$(pwd)/doc
 if [ "${PLATFORM}" = "linux_gcc-7.3_armv8" ]
 then
@@ -66,8 +61,8 @@ fi
 
 #build inucommon
 cd /local/home/build_for_ros2 || exit 1
-if [ -d inucommon ]
-then
+#if [ -d inucommon ]  // The inucommon is now built by the InuROS2 package
+if false; then
 	cd inucommon || exit 1
 	
 	#clean
@@ -115,8 +110,8 @@ fi
 
 #build inustreams 
 cd /local/home/build_for_ros2 || exit 1
-if [ -d sdk ]
-then
+#if [ -d sdk ]  // The sdk is now built by the InuROS2 package
+if false; then
 	cd sdk || exit 1
 	
 	#clean
@@ -153,12 +148,15 @@ then
     fi
 fi
 
-cd /local/home/build_for_ros2 || exit 1
-if [ ! -d /opt/ros/${PROD_NAME}/include/InuDev/. ]
-then
-	sudo mkdir -p "/opt/ros/${PROD_NAME}/include/InuDev/."
+if false; then
+# not required anymore
+	cd /local/home/build_for_ros2 || exit 1
+	if [ ! -d /opt/ros/${PROD_NAME}/include/InuDev/. ]
+	then
+		sudo mkdir -p "/opt/ros/${PROD_NAME}/include/InuDev/."
+	fi
+	sudo cp -r ${INUITIVE_INUSW_INCLUDE_DIR}/* "/opt/ros/${PROD_NAME}/include/InuDev/."
 fi
-sudo cp -r ${INUITIVE_INUSW_INCLUDE_DIR}/* "/opt/ros/${PROD_NAME}/include/InuDev/."
 
 cd /local/home/ros2_ws/src/inuros2-jenkins02  || exit 1
 pwd
@@ -235,9 +233,12 @@ else
 	mkdir -p "${PACKAGE_DIR}/share/inuros2/msg"
 	mkdir -p "${PACKAGE_DIR}/include/InuDev/InuDev/."
 
-	sudo cp -r ${INUITIVE_INUSW_INCLUDE_DIR}/* "${PACKAGE_DIR}/include/InuDev/."
-	if [ $? -ne 0 ]; then
-	   exit 1
+	if false; then
+		# no need to copy InuDev anymore
+		sudo cp -r ${INUITIVE_INUSW_INCLUDE_DIR}/* "${PACKAGE_DIR}/include/InuDev/."
+		if [ $? -ne 0 ]; then
+		   exit 1
+		fi
 	fi
 
 	sudo cp -rvl /local/home/ros2_ws/install/inuros2/bin/* "${PACKAGE_DIR}/lib"
