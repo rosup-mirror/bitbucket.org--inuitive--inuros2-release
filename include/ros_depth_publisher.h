@@ -11,7 +11,7 @@
 
 #include "ros_video_publishers_base.h"
 
-#include "DepthStreamExt.h"
+#include "DepthStream.h"
 #include "depth2pc.h"
  /**
   * \cond INTERNAL

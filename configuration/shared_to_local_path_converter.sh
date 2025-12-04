@@ -4,14 +4,15 @@ echo "####################"
 echo "$(basename "$0") Started sourcing shared_to_local_path_converter.sh."
 export PYENV_ROOT="/local/home/.pyenv"
 export PYENV_SHIMS_PATH="${PYENV_ROOT}/shims"
-export PATH=$PYENV_SHIMS_PATH:$PYENV_ROOT/bin:$PATH
+#export PATH=$PYENV_SHIMS_PATH:$PYENV_ROOT/bin:$PATH
 export CONAN_USER_HOME="/local/home"
 #Define in case other places uses this argument to run the commands:
-export PYENV_PATH="${PYENV_ROOT}/bin/pyenv"
+#export PYENV_PATH="${PYENV_ROOT}/bin/pyenv"
 export CMAKE_PATH="${PYENV_SHIMS_PATH}/cmake"
 export CONAN_PATH="${PYENV_SHIMS_PATH}/conan"
 
-for command_to_check in pyenv python pip conan cmake; do
+#for command_to_check in pyenv python pip conan cmake; do
+for command_to_check in python3 conan cmake; do
     echo "################- ${command_to_check} -################"
     command_path="$(which "${command_to_check}")"
     if [ -z "$command_path" ]; then

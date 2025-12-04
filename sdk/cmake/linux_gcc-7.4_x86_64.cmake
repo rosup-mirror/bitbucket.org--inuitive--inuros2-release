@@ -1,0 +1,6 @@
+SET(CMAKE_SYSTEM_NAME Linux)
+SET(CMAKE_SYSTEM_PROCESSOR x86_64)
+SET(CMAKE_PLATFORM_NAME linux_gcc-7.4_x86_64)
+set(CMAKE_CXX_STANDARD 17)
+
+set(OpenCV_Required_Libs opencv_imgcodecs opencv_flann opencv_imgproc opencv_highgui opencv_ml opencv_video opencv_objdetect opencv_photo opencv_features2d opencv_calib3d opencv_stitching opencv_core)

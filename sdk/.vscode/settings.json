@@ -1,0 +1,9 @@
+{
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": true,
+    "cmake.statusbar.advanced": true,
+    "cmake.buildDirectory": "${workspaceFolder}/out",
+    "cmake.environment": {
+        "RUNNING_IN_VSCODE": "1"
+    }
+}
