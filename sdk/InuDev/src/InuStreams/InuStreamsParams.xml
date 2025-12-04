@@ -1,0 +1,70 @@
+<!--  IAFStream Configuration Parameters  -->
+<InuStreamsParams>
+  <General>
+    <!-- DebugLevel Range (up to defined level):  1 - debug, 2 - Info , 3 - Warning , 4 - Errors, None - 5 -->
+    <DebugLevel>4</DebugLevel>
+	  <!-- DebugLevel of JNI lib. Range (up to defined level):  1 - debug, 2 - Info , 3 - Warning , 4 - Errors, None - 5 -->
+    <DebugLevelJNI>4</DebugLevelJNI>    
+    <!-- InuDev Logger type - bitwise mask:  0 - Auto, 1 - Console , 2 - File , 4 - DebugView,  -->
+    <LoggerType>0</LoggerType>
+    <!-- 1 for SimulationMode and 0 for RealTime mode-->
+    <SimulationMode>0</SimulationMode>
+    <!-- IPC Method:  1 - Boost MessageQueue, 2 - TCP, 4 - direct, 8 - TCP Local (127.0.0.1), 16 - Local socket, 32 - Windows Native MQ -->
+    <IPCApproach>1</IPCApproach>
+  </General>
+
+  <!-- Event BufferSize Can't be more than the value in the service-->
+  <Depth>
+    <MemoryPoolSize>10</MemoryPoolSize>
+  </Depth>
+
+  <Slam>
+    <MemoryPoolSize>10</MemoryPoolSize>
+  </Slam>
+
+  <Sensor>
+    <MemoryPoolSize>50</MemoryPoolSize>
+  </Sensor>
+  
+  <CNN>
+    <MemoryPoolSize>10</MemoryPoolSize>
+  </CNN>
+
+  <PointCloud>
+    <MemoryPoolSize>10</MemoryPoolSize>
+  </PointCloud>
+  
+  <Injection>
+    <MemoryPoolSize>10</MemoryPoolSize>
+    <!-- controls the WaitForFrame timeout in seconds  -->
+    <TimeoutWaitForFrame>2</TimeoutWaitForFrame>
+  </Injection>
+
+  <UserDefined>
+    <MemoryPoolSize>10</MemoryPoolSize>
+  </UserDefined>
+
+  <Video>
+    <MemoryPoolSize>10</MemoryPoolSize>
+  </Video>
+  
+  <Webcam>
+    <MemoryPoolSize>10</MemoryPoolSize>
+  </Webcam>
+  
+  <IMU>
+    <MemoryPoolSize>50</MemoryPoolSize>
+  </IMU>
+  
+  <FeaturesTracking>
+    <MemoryPoolSize>10</MemoryPoolSize>
+  </FeaturesTracking>
+
+  <Histogram>
+    <MemoryPoolSize>50</MemoryPoolSize>
+  </Histogram>
+  
+  <Temperatures>
+    <MemoryPoolSize>10</MemoryPoolSize>
+  </Temperatures>
+</InuStreamsParams>
