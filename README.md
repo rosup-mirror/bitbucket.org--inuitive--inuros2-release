@@ -141,7 +141,7 @@ sudo apt install ros-humble-inuros2
   
 ### Option 2: Install from source  
   
-
+Before installing from source you should first "Install using apt" as described in the section above, then follow these steps:
 #####  1. Create a ROS2 workspace  
 ```bash
       mkdir -p ~/ros2_ws/src
