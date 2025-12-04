@@ -1,8 +1,8 @@
 pipeline{
     agent none
     parameters {
-        string(name: 'INUSW_VERSION_NAME', defaultValue: 'InuSW_4_32_0', description: 'InuSW version name to work with.')
-        string(name: 'INUSW_VERSION_NUM', defaultValue: '4.32.0005.01', description: 'InuSW version to work with.')
+        string(name: 'INUSW_VERSION_NAME', defaultValue: 'InuSW_4_36_0', description: 'InuSW version name to work with.')
+        string(name: 'INUSW_VERSION_NUM', defaultValue: '4.36.0010.03', description: 'InuSW version to work with.')
         string(name: 'GIT_BRANCH', defaultValue: 'master', description: 'InuRos git branch')
     }
     environment {
@@ -25,55 +25,6 @@ pipeline{
                                 fi
                                 
                                 ./configuration/checkout.sh "${INUSW_VERSION_NAME}" "${INUSW_VERSION_NUM}" "${GIT_BRANCH}" "linux_gcc-7.4_x86_64" "conan" 
-                                if [ $? -ne 0 ]; then
-                                    echo "ERROR while executing configuration/checkout.sh"
-                                    exit 1
-                                else 
-                                    echo "Checkout of InuROS SUCCEEDED"
-                                fi
-                            '''
-                        }
-                    }
-                }
-                stage("linux_gcc-7.4_x86_64-UB20") {
-                    agent { label "UB20" }
-                    steps {
-                        dir('/local/home/ros2_ws/src/inuros2-jenkins02'){
-                        checkout scm
-                            sh'''
-                                set +e
-
-                                chmod +x configuration/checkout.sh
-                                if [ $? -ne 0 ]; then
-                                    echo "ERROR - failed to chmod of script"
-                                    exit 1
-                                fi
-                                
-                                ./configuration/checkout.sh "${INUSW_VERSION_NAME}" "${INUSW_VERSION_NUM}" "${GIT_BRANCH}" "linux_gcc-7.4_x86_64" "conan"
-                                if [ $? -ne 0 ]; then
-                                    echo "ERROR while executing configuration/checkout.sh"
-                                    exit 1
-                                else 
-                                    echo "Checkout of InuROS SUCCEEDED"
-                                fi
-                            '''
-                        }
-                    }
-                }
-                stage("linux_gcc-7.3_armv8-inu-arm-09") {
-                    agent { label "inu-arm-09" }
-                    steps {
-                        dir('/local/home/ros2_ws/src/inuros2-jenkins02'){
-                        checkout scm
-                            sh'''
-                                set +e
-                                chmod +x configuration/checkout.sh
-                                if [ $? -ne 0 ]; then
-                                    echo "ERROR - failed to chmod of script"
-                                    exit 1
-                                fi
-                                
-                                ./configuration/checkout.sh "${INUSW_VERSION_NAME}" "${INUSW_VERSION_NUM}" "${GIT_BRANCH}" "linux_gcc-7.3_armv8" "conan"
                                 if [ $? -ne 0 ]; then
                                     echo "ERROR while executing configuration/checkout.sh"
                                     exit 1
@@ -155,77 +106,6 @@ pipeline{
                         }
                     }
                 }
-                stage("linux_gcc-7.4_x86_64-UB20") {
-                    agent { label "UB20" }
-                    steps {
-                        dir('/local/home/ros2_ws/src/inuros2-jenkins02'){
-                            sh'''
-                                # Required for SDK build
-                                export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
-
-                                cd /local/home/ros2_ws/src/inuros2-jenkins02
-                                if [ $? -ne 0 ]; then
-                                    echo "ERROR - InuROS folder doesn't exist"
-                                    exit 1
-                                fi
-
-                                chmod +x ./configuration/shared_to_local_path_converter.sh
-                                . ./configuration/shared_to_local_path_converter.sh || exit 1
-
-                                chmod +x configuration/build.sh
-                                if [ $? -ne 0 ]; then
-                                    echo "ERROR - chmod command failed"
-                                    exit 1
-                                fi
-                                INUROS_VERSION_NUM="$(cat ./configuration/version.txt)"
-                                ./configuration/build.sh "${INUROS_VERSION_NUM}"  "linux_gcc-7.4_x86_64" "/local/home/ros2_ws" "galactic" "conan" "cmake"
-                                if [ $? -ne 0 ]; then
-                                    echo "ERROR while executing configuration/build.sh"
-                                    exit 1
-                                else 
-                                    echo "Build of InuROS SUCCEEDED"
-                                fi
-                                exit 0
-                            '''
-                        }
-                    }
-                }
-                stage("linux_gcc-7.3_armv8-inu-arm-09") {
-                    agent { label "inu-arm-09" }
-                    steps {
-                        dir('/local/home/ros2_ws/src/inuros2-jenkins02'){
-                            sh'''
-                                # Required for SDK build
-                                export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-arm64/
-
-                                cd /local/home/ros2_ws/src/inuros2-jenkins02
-                                if [ $? -ne 0 ]; then
-                                    echo "ERROR - InuROS folder doesn't exist"
-                                    exit 1
-                                fi
-
-                                chmod +x ./configuration/shared_to_local_path_converter.sh
-                                . ./configuration/shared_to_local_path_converter.sh || exit 1
-
-                                chmod +x configuration/build.sh
-                                if [ $? -ne 0 ]; then
-                                    echo "ERROR - chmod command failed"
-                                    exit 1
-                                fi
-
-                                INUROS_VERSION_NUM="$(cat ./configuration/version.txt)"
-                                ./configuration/build.sh "${INUROS_VERSION_NUM}" "linux_gcc-7.3_armv8" "/local/home/ros2_ws" "galactic" "conan" "cmake"
-                                if [ $? -ne 0 ]; then
-                                    echo "ERROR while executing configuration/build.sh"
-                                    exit 1
-                                else 
-                                    echo "Build of InuROS SUCCEEDED"
-                                fi
-                                exit 0
-                            '''
-                        }
-                    }
-                }
                 stage("linux_gcc-7.3_armv8-inu-arm-16") {
                     agent { label "inu-arm-16" }
                     steps {
@@ -233,7 +113,8 @@ pipeline{
                             sh'''
                                 # Required for SDK build
                                 export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-arm64/
-
+                                export PCL_ROOT=/usr/include/pcl-1.12
+                                
                                 cd /local/home/ros2_ws/src/inuros2-jenkins02
                                 if [ $? -ne 0 ]; then
                                     echo "ERROR - InuROS folder doesn't exist"
@@ -331,7 +212,7 @@ pipeline{
                 emailext(
                     subject: "FAILURE: Jenkins Build - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                     body: emailContent,
-                    to: 'dorl@inuitive-tech.com, amiads@inuitive-tech.com, odedn@inuitive-tech.com, hadass@inuitive-tech.com, idol@inuitive-tech.com'
+                    to: 'devops@inuitive-tech.com, odedn@inuitive-tech.com, idol@inuitive-tech.com'
                 )
             }
         }

@@ -468,13 +468,13 @@ namespace __INUROS__NAMESPACE__
 
         switch (int(iError))
         {
-        case InuDev::EErrorCodeExt::eUSBDisconnect:
+        case InuDev::EErrorCode::eUSBDisconnect:
 
             RCLCPP_ERROR_STREAM(logger, __INUROS_FUNCTION_NAME__ << ": Target disconnected");
             return InuDev::EErrorCode::eOK;
             break;
 
-        case InuDev::EErrorCodeExt::eUSBConnect:
+        case InuDev::EErrorCode::eUSBConnect:
 
             RCLCPP_ERROR_STREAM(logger, __INUROS_FUNCTION_NAME__ << ": Target re-connected");
             return InuDev::EErrorCode::eOK;

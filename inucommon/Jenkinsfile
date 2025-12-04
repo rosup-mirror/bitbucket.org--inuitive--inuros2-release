@@ -1,0 +1,518 @@
+pipeline{
+    agent none
+    parameters {
+        string(name: 'BRANCH_NAME', defaultValue: 'master', description: 'Pick something')
+    }
+    environment {
+        CONAN_CRED = credentials("ConanCred")
+        WIN_CONAN_PATH="C:/Program Files/Conan/conan/conan.exe"
+    }
+    options { 
+        timestamps () 
+        disableConcurrentBuilds()
+        skipDefaultCheckout()
+    }
+    stages{
+        stage("check_out") {
+            when { branch BRANCH_NAME }
+            parallel {
+                stage('Checkout_linux_7.4_x86_64-UB11') {
+                    agent {  label "UB11" }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+                }                        
+                stage("Checkout_linux_5.4_x86_64-UB03") {
+                    agent { label "UB03-1" }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+
+                }
+                stage("Checkout_linux_7.3_armv8-UB10") {
+                    agent {
+                        node {
+                            label "UB10"
+                            customWorkspace '/local/home/jenkins02/workspace/inucommon-' + env.BRANCH_NAME + '-7.3_armv8'
+                        }
+                    }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+
+                }
+                stage("Checkout_linux_5.4_armv8-UB20") {
+                    agent {
+                        node {
+                            label "UB20"
+                            customWorkspace '/local/home/jenkins02/workspace/inucommon-' + env.BRANCH_NAME + '-5.4_armv8'
+                        }
+                    }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+
+                }
+                stage("Checkout_android_ndk23b-UB06") {
+                    agent { label "UB06-1" }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+
+                }
+                stage("Checkout_windows-Release-LAB2-DSK") {
+                    agent { label "LAB2-DSK" }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+
+                }
+                stage("Checkout_windows-Debug-LAB3") {
+                    agent { label "LAB3" }
+                    steps { script { gitClone(env.BRANCH_NAME) } }
+
+                }
+            }
+        }        
+        stage("promoteVersion") {
+            when {
+                branch BRANCH_NAME
+            }
+            parallel {
+                stage("linux_7.4_x86_64-UB11") {
+                    agent {
+                        label "UB11"
+                    }
+                    steps {
+                        sh '''
+                            rm -rf /local/home/.gradle/caches
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define INUCOMMON_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+                            chmod +x ./configuration/promote_version.sh
+                            ./configuration/promote_version.sh "${BUILD_VERSION}"
+                        '''
+                    }
+                }
+                stage("linux_5.4_x86_64-UB03") {
+                    agent {
+                        label "UB03-1"
+                    }
+                    steps {
+                        sh '''
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define INUCOMMON_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+                            chmod +x ./configuration/promote_version.sh
+                            ./configuration/promote_version.sh "${BUILD_VERSION}"
+                        '''
+                    }
+                }
+                stage("linux_7.3_armv8-UB10") {
+                    agent {
+                        node {
+                            label "UB10"
+                            customWorkspace '/local/home/jenkins02/workspace/inucommon-' + env.BRANCH_NAME + '-7.3_armv8'
+                        }
+                    }
+                    steps {
+                        sh '''
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define INUCOMMON_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+                            chmod +x ./configuration/promote_version.sh
+                            ./configuration/promote_version.sh "${BUILD_VERSION}"
+                        '''
+                    }
+                }
+                stage("linux_5.4_armv8-UB20") {
+                    agent {
+                        node {
+                            label "UB20"
+                            customWorkspace '/local/home/jenkins02/workspace/inucommon-' + env.BRANCH_NAME + '-5.4_armv8'
+                        }
+                    }
+                    steps {
+                        sh '''
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define INUCOMMON_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+                            chmod +x ./configuration/promote_version.sh
+                            ./configuration/promote_version.sh "${BUILD_VERSION}"
+                        '''
+                    }
+                }
+                stage("android_ndk23b-UB06") {
+                    agent {
+                        label "UB06-1"
+                    }
+                    steps {
+                        sh '''
+                            BUILD_VERSION=$(echo $(cat include/Version.h | grep "define INUCOMMON_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+                            chmod +x ./configuration/promote_version.sh
+                            ./configuration/promote_version.sh "${BUILD_VERSION}"
+                        '''
+                    }
+                }
+                stage("windows-Release-LAB2-DSK") {
+                    agent {
+                        label "LAB2-DSK"
+                    }
+                    steps {
+                        sh '''
+                        sed -i $'s/\r$//' ./configuration/promote_version.sh
+                        BUILD_VERSION=$(echo $(cat include/Version.h | grep "define INUCOMMON_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+                            chmod +x ./configuration/promote_version.sh
+                        ./configuration/promote_version.sh "${BUILD_VERSION}"
+                        '''
+                    }
+                }
+                stage("windows-Debug-LAB3") {
+                    agent {
+                        label "LAB3"
+                    }
+                    steps {
+                        sh '''
+                        set -ex
+                        BUILD_VERSION=$(echo $(cat include/Version.h | grep "define INUCOMMON_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                        dos2unix ./configuration/promote_version.sh
+                        chmod +x ./configuration/promote_version.sh
+                        ./configuration/promote_version.sh "${BUILD_VERSION}"
+                        '''
+                    }
+                }
+            }
+        }
+        stage("build") {
+            when {
+                branch BRANCH_NAME
+            }
+            parallel {
+                stage("linux_x86_64-UB11") {
+                    agent {
+                        label "UB11"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                        export GRADLE_USER_HOME="/local/home/.gradle"
+                        chmod +x ./configuration/build.sh
+                        ./configuration/build.sh linux_gcc-7.4_x86_64
+                        cd src/InuCommonUtilsJava || exit 1
+                        echo "\nartifactory_user=${CONAN_CRED_USR}" >> gradle.properties
+                        echo "artifactory_password=AP213Sa7ueDytHi4i7cdFFfypWN" >> gradle.properties
+                        GRADLE_VERSION=6.7.1
+                        /opt/gradle/latest/bin/gradle wrapper --gradle-version ${GRADLE_VERSION}
+                        chmod +x gradlew
+                        ./gradlew jar
+                        '''
+                    }
+                }
+                stage("linux_5.4_x86_64-UB03") {
+                    agent {
+                        label "UB03-1"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod +x ./configuration/build.sh
+                            ./configuration/build.sh linux_gcc-5.4_x86_64
+                        '''
+                    }
+                }
+                stage("linux_7.3_armv8-UB10") {
+                    agent {
+                        node {
+                            label "UB10"
+                            customWorkspace '/local/home/jenkins02/workspace/inucommon-' + env.BRANCH_NAME + '-7.3_armv8'
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod +x ./configuration/build.sh
+                            ./configuration/build.sh linux_gcc-7.3_armv8
+                        '''
+                    }
+                }
+                stage("linux_5.4_armv8-UB20") {
+                    agent {
+                        node {
+                            label "UB20"
+                            customWorkspace '/local/home/jenkins02/workspace/inucommon-' + env.BRANCH_NAME + '-5.4_armv8'
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod +x ./configuration/build.sh
+                            ./configuration/build.sh linux_gcc-5.4_armv8
+                        '''
+                    }
+                }
+                stage("android_ndk23b-UB06") {
+                    agent {
+                        label "UB06-1"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod +x ./configuration/build.sh
+                            ./configuration/build.sh android_ndk23b_android-27-arm64-v8a
+                        '''
+                    }
+                }
+                stage("windows-LAB2-DSK") {
+                    agent {
+                        label "LAB2-DSK"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                        export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                        export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+                        # "${WIN_CONAN_PATH}" remove -f "*"
+                        "C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake" . -G "Visual Studio 16 2019" -DUSE_CONAN=True -DCMAKE_BUILD_TYPE=Release -DCONAN_COMMAND="${WIN_CONAN_PATH}" -Bout/build/Release_x64
+						'''
+                        bat '''
+                        "C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/devenv.com" "./out/build/Release_x64/InuCommon.sln" /build "Release|x64"
+                        if not %errorlevel% == 0 set EXIT_FLAG=1
+
+                        exit %EXIT_FLAG%
+                        '''
+                    }
+                }
+                stage("windows-LAB3") {
+                    agent {
+                        label "LAB3"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                        export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                        export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+                        # "${WIN_CONAN_PATH}" remove -f "*"
+                        "C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake" . -G "Visual Studio 16 2019" -DUSE_CONAN=True -DCMAKE_BUILD_TYPE=Debug -DCONAN_COMMAND="${WIN_CONAN_PATH}" -Bout/build/Debug_x64
+						'''
+                        bat '''
+						"C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/Common7/IDE/devenv.com" "./out/build/Debug_x64/InuCommon.sln" /build "Debug|x64"
+                        if not %errorlevel% == 0 set EXIT_FLAG=1
+
+                        exit %EXIT_FLAG%
+                        '''
+                    }
+                }
+            }
+        }
+        stage("deploy") {
+            when {
+                anyOf {
+                    branch 'dev'
+                    branch 'master'
+                    branch 'InuSW_*'
+                }
+            }
+            parallel {
+                stage("linux_x86_64-UB11") {
+                    agent {
+                        label "UB11"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                        chmod +x ./configuration/deploy.sh
+                        ./configuration/deploy.sh linux_gcc-7.4_x86_64
+
+                        chmod +x ./configuration/shared_to_local_path_converter.sh
+                        . ./configuration/shared_to_local_path_converter.sh || exit 1
+                        
+                        PKG_VER=$(echo $(cat include/Version.h | grep "define INUCOMMON_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+                        "${CONAN_PATH}" remove InuCommonJava/${PKG_VER} -f
+                        cp conan/java/conanfile.py .
+                        "${CONAN_PATH}" create . inuitive/prod
+                        "${CONAN_PATH}" upload InuCommonJava/${PKG_VER}@inuitive/prod -r artifact-remote --all
+                        '''
+                        // =============================== - script to use gradle for deploying java library - ==============================
+                        // cd src/InuCommonUtilsJava
+                        // . /etc/profile.d/gradle.sh
+                        // gradle wrapper
+                        // chmod +x gradlew
+                        // ./gradlew -Pversion=${PKG_VER} artifactoryPublish
+                        // ==================================================================================================================
+                    }
+                }
+                stage("linux_5.4_x86_64-UB03") {
+                    agent {
+                        label "UB03-1"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod +x ./configuration/deploy.sh
+                            ./configuration/deploy.sh linux_gcc-5.4_x86_64
+                        '''
+                    }
+                }
+                stage("linux_7.3_armv8-UB10") {
+                    agent {
+                        node {
+                            label "UB10"
+                            customWorkspace '/local/home/jenkins02/workspace/inucommon-' + env.BRANCH_NAME + '-7.3_armv8'
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod +x ./configuration/deploy.sh
+                            ./configuration/deploy.sh linux_gcc-7.3_armv8
+                        '''
+                    }
+                }
+                stage("linux_5.4_armv8-UB20") {
+                    agent {
+                        node {
+                            label "UB20"
+                            customWorkspace '/local/home/jenkins02/workspace/inucommon-' + env.BRANCH_NAME + '-5.4_armv8'
+                        }
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod +x ./configuration/deploy.sh
+                            ./configuration/deploy.sh linux_gcc-5.4_armv8
+                        '''
+                    }
+                }
+                stage("android_ndk23b-UB06") {
+                    agent {
+                        label "UB06-1"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        sh '''
+                            chmod +x ./configuration/deploy.sh
+                            ./configuration/deploy.sh android_ndk23b_android-27-arm64-v8a
+                        '''
+                    }
+                }
+                stage("windows-LAB2-DSK") {
+                    agent {
+                        label "LAB2-DSK"
+                    }
+                    options { skipDefaultCheckout() }
+                    steps {
+                        bat '''
+                        set "output_dir=%CD%"
+                        rem "Remove the disk letter from the current directory"
+                        set "output_dir_without_drive=%output_dir:~2%"
+                        echo "output_dir: %output_dir_without_drive%"
+                        set LAB3_ROOT_DIRECTORY="\\\\lab3-desk\\d$%output_dir_without_drive%"
+    
+                        if not exist "%LAB3_ROOT_DIRECTORY%" (
+                            echo Folder %LAB3_ROOT_DIRECTORY% does not exists.
+                        ) else (
+                            echo Folder %LAB3_ROOT_DIRECTORY% already exists.
+                        )
+                        
+                        xcopy %LAB3_ROOT_DIRECTORY%\\bin %output_dir%\\bin /E /I /H /Y
+                        xcopy %LAB3_ROOT_DIRECTORY%\\lib %output_dir%\\lib /E /I /H /Y
+                        echo "Debug files have been copied."
+                        '''
+                        sh '''
+                        cp conan/x64/conanfile.py .
+                        export CONAN_LOGIN_USERNAME_ARTIFACT_REMOTE=${CONAN_CRED_USR}
+                        export CONAN_PASSWORD_ARTIFACT_REMOTE=${CONAN_CRED_PSW}
+                        "${WIN_CONAN_PATH}" remove inucommon_x64/${PKG_VER} -f
+
+                        "${WIN_CONAN_PATH}" create . inuitive/prod
+                        rm conanfile.py
+                        PKG_VER=$(echo $(cat include/Version.h | grep "define INUCOMMON_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+                        "${WIN_CONAN_PATH}" upload inucommon_x64/${PKG_VER}@inuitive/prod -r artifact-remote --all
+                        '''
+                    }
+                }
+            }
+        }
+        stage("tagging") {
+            agent { label "UB11" }
+            when {
+                beforeAgent true
+                anyOf {
+                    branch 'dev'
+                    branch 'master'
+                    branch 'InuSW_*'
+                }
+            }
+            options { skipDefaultCheckout() }
+            steps {
+                sh '''
+                    BUILD_VERSION=$(echo $(cat include/Version.h | grep "define INUCOMMON_VERSION_STR" | awk -F '\"' '{print $2}') | sed -e 's/[[:space:]]*$//')
+
+                    git add include/Version.h
+                    git commit -m "JID:NON-1 Update version in ${BRANCH_NAME} to ${BUILD_VERSION}"
+                    git push -u origin ${BRANCH_NAME}
+
+                    if [ $(git tag -l "${BUILD_VERSION}") ]; then
+                        git tag -d ${BUILD_VERSION}
+                    fi
+                    if [ "$(git ls-remote --tags origin "${BUILD_VERSION}")" ]; then
+                        git push --delete origin ${BUILD_VERSION}
+                    fi
+
+                    git tag -a ${BUILD_VERSION} -m "adding tag for version: ${BUILD_VERSION}"
+                    git push origin "${BUILD_VERSION}"
+                    echo ${BUILD_VERSION} > jenkins_ui_version.txt
+                '''
+                
+                script {
+                    env.VERSION = readFile('jenkins_ui_version.txt').trim()
+                    currentBuild.displayName = "#${BUILD_NUMBER} - ${env.VERSION}"
+                }
+            }
+        }
+    }
+    post{
+        always{
+            echo "=========== Pipeline finished. Check next messages. ==============="
+        }
+        success{
+            echo "================= Pipeline executed successfully =================="
+        }
+        failure {
+            script {
+                def buildLogUrl = "${env.BUILD_URL}console"
+                def emailContent = """
+                    <p>Build Status: FAILURE</p>
+					<p>Project: <a href="${env.JOB_URL}">${env.JOB_NAME}</a></p>
+                    <p>Build Number: ${env.BUILD_NUMBER}</p>
+                    <p>See the <a href="${buildLogUrl}">Build Log</a></p>
+                """
+
+                emailext(
+                    subject: "FAILURE: Jenkins Build - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                    body: emailContent,
+                    to: 'devops@inuitive-tech.com, idol@inuitive-tech.com'
+                )
+            }
+        }
+    }
+}
+
+def gitClone(String branch) {
+    deleteDir()
+    
+    def maxAttempts = 5
+    def attempts = 0
+    def success = false
+
+    echo "Jenkins detected branch: ${branch}"
+
+    while (attempts < maxAttempts && !success) {
+        attempts++
+        try {
+            sh """
+                set -e
+                export `env | grep BRANCH_NAME`
+                echo "BRANCH_NAME ========  $BRANCH_NAME"
+                echo "Cloning branch: '${BRANCH_NAME}'"
+                git clone --single-branch --branch "${BRANCH_NAME}" git@bitbucket.org:inuitive/inucommon.git .
+                echo "Clone completed successfully!"
+                CURRENT_BRANCH=\$(git rev-parse --abbrev-ref HEAD)
+                echo "Cloned branch: \$CURRENT_BRANCH"
+                if [ "\$CURRENT_BRANCH" != "${BRANCH_NAME}" ]; then
+                    echo "Error: Expected branch '${BRANCH_NAME}', but got '\$CURRENT_BRANCH'"
+                    exit 1
+                fi
+                git status
+            """
+            success = true
+        } catch (Exception e) {
+            echo "Attempt ${attempts} failed: ${e.getMessage()}"
+            if (attempts == maxAttempts) {
+                error "Git clone failed after ${maxAttempts} attempts."
+            }
+            sleep time: 5, unit: 'SECONDS'
+        }
+    }
+}
