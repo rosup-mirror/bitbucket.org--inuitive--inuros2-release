@@ -1,0 +1,5 @@
+inucommon/src/InuCommonUtilities/Unitttest/
+inucommon/src/InuCommonUtilities/CommonUtilities.rc
+inucommon/src/InuSensorsDB/InuSensorsDB.rc
+inucommon/src/InuSensorsDB/InuSensorsDBUnittest/
+sdk/InuDev/src/InuStreams/InuStreams.rc
