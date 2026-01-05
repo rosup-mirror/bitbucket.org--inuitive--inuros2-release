@@ -1,0 +1,6 @@
+# Exclude binary test files and unit tests from export (for bloom releases)
+inucommon/src/InuCommonUtilities/Unitttest/ export-ignore
+inucommon/src/InuCommonUtilities/CommonUtilities.rc export-ignore
+inucommon/src/InuSensorsDB/InuSensorsDB.rc export-ignore
+inucommon/src/InuSensorsDB/InuSensorsDBUnittest/ export-ignore
+sdk/InuDev/src/InuStreams/InuStreams.rc export-ignore
