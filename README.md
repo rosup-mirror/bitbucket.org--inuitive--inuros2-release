@@ -1,6 +1,6 @@
 
 <h1 align="center">
-   <img src="https://www.inuitive-tech.com/wp-content/uploads/2017/11/logo.svg" alt="InuitiveŽ" title="InuitiveŽ" />
+   <img src="https://www.inuitive-tech.com/wp-content/uploads/2017/11/logo.svg" alt="Inuitiveï¿½" title="Inuitiveï¿½" />
 </h1>
 
 <p align="center">
@@ -31,7 +31,7 @@
   * [IMU](#imu)
   * [CNN](#cnn)
 * [InuROS Configurations](#inuros-configurations)
-  * [Static configurations (requires restart)](#static-configurations-when-changed-requiers-restarting-of-inuros)
+  * [Static configurations (requires restart)](#static-configurations-when-changed-requires-restarting-of-inuros)
   * [Runtime configurations](#runtime-configurations)
     * [RGB Configurations](#1-rgb-configurations)
     * [Depth Configurations](#2-depth-configurations)
@@ -344,10 +344,10 @@ To configure the camera behaviour you can either update the values in the params
 ```bash
 ros2 run rqt_reconfigure rqt_reconfigure
 ```
-Some of the values will require restatrting ROS to take affect while others can be changed in run time 
+Some of the values will require restarting ROS to take affect while others can be changed in run time 
 
 
-## Static configurations (when changed, requiers restarting of InuROS)
+## Static configurations (when changed, requires restarting of InuROS)
 
 - #### FPS
 
@@ -356,25 +356,25 @@ General FPS, Default: -1, in this case the FPS value will be taken from the SDK 
 - #### Resolution
 
 Configures the resolution for all channels:   
-0 - Default (Full), 1 - Binning, 2 - VerticalBInning, 3 - Full  
+0 - Default (Full), 1 - Binning, 2 - VerticalBinning, 3 - Full  
 Note: The value can be override by the per channel type using RGBResolution & DepthResolution  
 
 - #### RGBResolution  
 
-0 - Default (Full), 1 - Binning, 2 - VerticalBInning, 3 - Full
+0 - Default (Full), 1 - Binning, 2 - VerticalBinning, 3 - Full
 - #### DepthResolution  
 
-0 - Default (Full), 1 - Binning, 2 - VerticalBInning, 3 - Full  
+0 - Default (Full), 1 - Binning, 2 - VerticalBinning, 3 - Full  
 
 - #### TrackingCameraInterleaveMode  
 
 Tracking camera interleave mode: -1 - default interleaved, 1 - right camera, 2 - left camera  
 
-- #### DepthRegistarionActive  
+- #### DepthRegistrationActive  
 
 Enable depth registration, Default: 0 (to activate depth registration set to 1)  
 
-- #### DepthRegistarionChannel  
+- #### DepthRegistrationChannel  
 
 RGB channel to register, Default: -1
 
@@ -461,7 +461,7 @@ Enabling this activates the filter in the InuROS code, meaning it runs on the RO
 
 - #### Temporal_Filter_SDK
 
-Enabling to activate the filter inside Inutive's service side.
+Enabling to activate the filter inside Inuitive's service side.
 
 The parameters of the filter can only be changed before the depth stream was activated (while the depth stream is active it is not possible to update the filter parameters).
 
@@ -482,13 +482,13 @@ The number of threads to use for the filter execution
 
 Removes blob from the depth image  
 
-- #### Outlier_Remove_Fitler_ROS  
+- #### Outlier_Remove_Filter_ROS  
 
 Enabling this activates the filter in the InuROS code, meaning it runs on the ROS side instead of Inuitive's service.
 
-- #### Outlier_Remove_Fitler_SDK  
+- #### Outlier_Remove_Filter_SDK  
 
-Enabling to activate the filter inside Inutive's service side.  
+Enabling to activate the filter inside Inuitive's service side.  
 
 You can change the filter parameters while the depth stream is active.  
 
@@ -509,7 +509,7 @@ Enabling this activates the filter in the InuROS code, meaning it runs on the RO
 
 - #### Hole_Fill_Filter_SDK  
 
-Enabling to activate the filter inside Inutive's service side.  
+Enabling to activate the filter inside Inuitive's service side.  
 The parameters of the filter can be changed while the depth stream is active.  
 
 - #### HF_maxradius  
@@ -528,7 +528,7 @@ Enabling this activates the filter in the InuROS code, meaning it runs on the RO
 
 - #### Passthrough_Filter_SDK
 
-Enabling to activate the filter inside Inutive's service side.  
+Enabling to activate the filter inside Inuitive's service side.  
 In case the filter is activated in the SDK only the z values thresholds will be take into account.
 
 - #### PT_zmin
@@ -593,7 +593,7 @@ Will downsample the number of points x2
 ### 5. Object Detection Configurations:
 - #### ObjectDetectionType  
 
-Enales to select from 3 types of CNN to be used for object detection, either SSD or YOLOV3 or YOLOV7
+Enables to select from 3 types of CNN to be used for object detection, either SSD or YOLOV3 or YOLOV7
 
 ### 6. Auto Exposure Control Configurations:
 Allows control over the exposure functionality, changing these parameters will take affect only while a stream associated with the sensor id  is active.  
@@ -604,7 +604,7 @@ Identifies the senor
 
 - #### AutoExposure  
 
-When set to true the exposure related parameters will be automatically calcullated in the camera chip.  
+When set to true the exposure related parameters will be automatically calculated in the camera chip.  
 
 - #### ExposureControl  
 
