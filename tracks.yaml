@@ -20,8 +20,8 @@ tracks:
     patches: null
     release_inc: '21'
     release_repo_url: git@bitbucket.org:inuitive/inuros2-release.git
-    release_tag: 2.10.14
+    release_tag: 2.10.15
     ros_distro: humble
     vcs_type: git
     vcs_uri: https://bitbucket.org/inuitive/inuros2.git
-    version: 2.10.14
+    version: 2.10.15
